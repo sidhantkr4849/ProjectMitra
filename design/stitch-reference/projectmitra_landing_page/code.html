@@ -1,0 +1,634 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectMitra — AI Infrastructure Monitoring &amp; Public Transparency</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-forest': '#142D29',
+        'deep-emerald': '#244B40',
+        'warm-ivory': '#F5F3ED',
+        'champagne-gold': '#C6A56B',
+        'on-champagne-gold': '#142D29',
+        'charcoal': '#202824',
+        'muted-grey': '#77817A',
+        'success': '#26845B',
+        'on-success': '#FFFFFF',
+        'success-container': '#D9F2E6',
+        'on-success-container': '#0E3B27',
+        'warning': '#D69A39',
+        'on-warning': '#202824',
+        'warning-container': '#FAECD4',
+        'on-warning-container': '#5C3D0A',
+        'light-primary': '#142D29',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#244B40',
+        'light-on-primary-container': '#E2F1EC',
+        'light-secondary': '#244B40',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCECE6',
+        'light-on-secondary-container': '#142D29',
+        'light-tertiary': '#755A28',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F5E9D3',
+        'light-on-tertiary-container': '#412D00',
+        'light-error': '#C64D4D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FADDDD',
+        'light-on-error-container': '#6E1818',
+        'light-background': '#F5F3ED',
+        'light-on-background': '#202824',
+        'light-surface': '#F5F3ED',
+        'light-surface-dim': '#E5E2D9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFECE4',
+        'light-surface-container': '#E8E5DC',
+        'light-surface-container-high': '#DFDCD2',
+        'light-surface-container-highest': '#D6D3C8',
+        'light-on-surface': '#202824',
+        'light-surface-variant': '#E4E2DA',
+        'light-on-surface-variant': '#4B544E',
+        'light-outline': '#77817A',
+        'light-outline-variant': '#D4D1C7',
+        'light-inverse-surface': '#142D29',
+        'light-inverse-on-surface': '#F5F3ED',
+        'light-inverse-primary': '#C6A56B',
+        'light-shadow': '#142D29',
+        'light-scrim': '#142D29',
+        'dark-primary': '#A6CFC1',
+        'dark-on-primary': '#0D241F',
+        'dark-primary-container': '#244B40',
+        'dark-on-primary-container': '#E2F1EC',
+        'dark-secondary': '#8BB4A6',
+        'dark-on-secondary': '#0D241F',
+        'dark-secondary-container': '#1C3531',
+        'dark-on-secondary-container': '#CCE8E2',
+        'dark-tertiary': '#C6A56B',
+        'dark-on-tertiary': '#271900',
+        'dark-tertiary-container': '#5B4312',
+        'dark-on-tertiary-container': '#FFEED7',
+        'dark-error': '#FFB3AF',
+        'dark-on-error': '#670310',
+        'dark-error-container': '#871E23',
+        'dark-on-error-container': '#FFDAD8',
+        'dark-background': '#0E1A18',
+        'dark-on-background': '#EAE8E1',
+        'dark-surface': '#0E1A18',
+        'dark-surface-dim': '#0E1A18',
+        'dark-surface-bright': '#263834',
+        'dark-surface-container-lowest': '#091210',
+        'dark-surface-container-low': '#142D29',
+        'dark-surface-container': '#19332E',
+        'dark-surface-container-high': '#223E38',
+        'dark-surface-container-highest': '#2C4A43',
+        'dark-on-surface': '#EAE8E1',
+        'dark-surface-variant': '#334B47',
+        'dark-on-surface-variant': '#BFC9C1',
+        'dark-outline': '#77817A',
+        'dark-outline-variant': '#334B47',
+        'dark-inverse-surface': '#EAE8E1',
+        'dark-inverse-on-surface': '#142D29',
+        'dark-inverse-primary': '#244B40',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'chart-transition': '380ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'chart-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'chart-transition': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .arch-grid {
+      background-image: linear-gradient(to right, rgba(20, 45, 41, 0.035) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(20, 45, 41, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface text-light-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-secondary-container" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Sticky Architectural Header -->
+  <header class="sticky top-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur-sm border-b border-light-outline-variant">
+    <div class="max-w-[1280px] mx-auto px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md">
+      <a href="#top" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary rounded">
+        <div class="w-9 h-9 rounded bg-light-primary border border-champagne-gold/40 flex items-center justify-center text-champagne-gold shadow-sm" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l7-4 7 4v14"></path>
+            <path d="M9 21v-6h6v6"></path>
+            <circle cx="12" cy="9" r="1.5" fill="currentColor"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-lg text-light-primary leading-none">ProjectMitra</span>
+          <span class="hidden sm:block font-mono text-mono-sm text-light-on-surface-variant leading-none mt-1">INFRASTRUCTURE INTELLIGENCE</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="#ecosystem" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Ecosystem</a>
+        <a href="#intelligence" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">AI Oversight</a>
+        <a href="#public-ledger" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Public Ledger</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <!-- COMPONENT: button-secondary -->
+        <a href="../citizen-portal/CitizenPortal.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Citizen Portal</span>
+        </a>
+        <!-- COMPONENT: button-primary -->
+        <a href="../government-dashboard/GovernmentDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md sm:text-label-lg shadow-sm hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Open Dashboard</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section with Subtle Architectural Grid -->
+    <section class="relative overflow-hidden border-b border-light-outline-variant bg-light-surface arch-grid">
+      <div class="max-w-[1280px] mx-auto px-gutter-lg py-16 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-light-surface-container-lowest border border-champagne-gold/60">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span class="font-mono text-mono-sm text-light-primary">LIVE TELEMETRY · 142 CORRIDORS MONITORED</span>
+          </div>
+
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-primary text-balance">
+            Infrastructure oversight built for public trust.
+          </h1>
+
+          <p class="font-body text-body-lg text-light-on-surface-variant max-w-prose text-pretty">
+            ProjectMitra unifies government officers, civil contractors, field engineers, and citizens on one AI-verified data spine—detecting schedule and cost drift early while publishing live capital progress automatically.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-md pt-2">
+            <!-- COMPONENT: button-primary -->
+            <a href="../government-dashboard/GovernmentDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg">Launch Command Center</span>
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+            </a>
+
+            <!-- COMPONENT: button-secondary -->
+            <a href="../citizen-portal/CitizenPortal.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-6 py-3 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+              <span data-design-text-token="label-lg">Explore Public Ledger</span>
+            </a>
+          </div>
+
+          <!-- Commanding Editorial Metrics Strip -->
+          <div class="grid grid-cols-3 gap-gutter-lg pt-8 mt-2 border-t border-light-outline-variant">
+            <div>
+              <p class="font-headline text-display-md-mobile lg:text-display-md text-light-primary tabular-nums">$18.4B</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Capital under oversight</p>
+            </div>
+            <div>
+              <p class="font-headline text-display-md-mobile lg:text-display-md text-light-primary tabular-nums">99.4%</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Geo-verified milestones</p>
+            </div>
+            <div>
+              <p class="font-headline text-display-md-mobile lg:text-display-md text-success tabular-nums">-34%</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Avg. overrun reduction</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual & Crisp Architectural Telemetry Overlay -->
+        <div class="lg:col-span-6 relative">
+          <div class="relative rounded-lg overflow-hidden border border-light-outline-variant shadow-lg bg-light-primary-container">
+            <img src="images/image_1.png" alt="Aerial view of a modern cable-stayed civic bridge and elevated transit corridor" class="w-full aspect-[16/10] object-cover">
+            <!-- Crisp Solid Architectural Telemetry Card -->
+            <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:w-80 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-xl">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-mono-sm text-light-primary">PM-2026-NH44</span>
+                <!-- COMPONENT: badge-success -->
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm">On track</span>
+                </span>
+              </div>
+              <p class="font-title text-title-sm text-light-on-surface">NH-44 Elevated Viaduct</p>
+              <div class="mt-2.5 flex items-center justify-between text-body-sm text-light-on-surface-variant">
+                <span>Physical progress</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums">84.6%</span>
+              </div>
+              <div class="mt-1.5 w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                <div class="h-full bg-success rounded-full" style="width: 84.6%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary Realistic Corridor Strip -->
+          <div class="grid grid-cols-3 gap-gutter-sm mt-gutter-sm">
+            <div class="rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
+              <img src="images/image_2.png" alt="Elevated expressway interchange" class="w-full h-20 object-cover">
+            </div>
+            <div class="rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
+              <img src="images/image_3.png" alt="Urban metro rail viaduct" class="w-full h-20 object-cover">
+            </div>
+            <div class="rounded overflow-hidden border border-light-outline-variant bg-light-surface-container-lowest">
+              <img src="images/image_4.png" alt="Coastal flood defense barrier" class="w-full h-20 object-cover">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Unified Stakeholder Ecosystem Section -->
+    <section id="ecosystem" class="py-16 lg:py-20 max-w-[1280px] mx-auto px-gutter-lg">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-10">
+        <div>
+          <p class="font-mono text-mono-sm text-light-secondary uppercase mb-2">One Unified Data Spine</p>
+          <h2 class="font-headline text-headline-lg text-light-primary text-balance">
+            Built for every stakeholder in public infrastructure.
+          </h2>
+        </div>
+        <p class="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
+          Replace fragmented spreadsheets and delayed PDF audits with role-specific workflows synchronized in real time.
+        </p>
+      </div>
+
+      <!-- Interactive Role Tabs -->
+      <div role="tablist" aria-label="Platform stakeholder roles" class="flex flex-wrap gap-gutter-sm border-b border-light-outline-variant pb-4 mb-8">
+        <button type="button" role="tab" aria-selected="true" data-role-tab="officers" class="role-tab inline-flex items-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+          <span>Government Officers</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-role-tab="engineers" class="role-tab inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"></path><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"></path><path d="M4 15v-3a6 6 0 0 1 6-6h0"></path><path d="M14 6h0a6 6 0 0 1 6 6v3"></path></svg>
+          <span>Field Engineers</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-role-tab="contractors" class="role-tab inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
+          <span>Civil Contractors</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-role-tab="citizens" class="role-tab inline-flex items-center gap-2 px-4 py-2 rounded bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:text-light-primary font-label text-label-lg transition-colors duration-state-change">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          <span>Citizens</span>
+        </button>
+      </div>
+
+      <!-- Role Panel: Officers -->
+      <div data-role-panel="officers" class="role-panel grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl shadow-sm">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-secondary">PROGRAM COMMAND &amp; AUDIT</span>
+          <h3 class="font-headline text-headline-md text-light-primary">Spot budget drift weeks before tranche release.</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Officers monitor portfolio health across districts on a single GIS command map. AI cross-references contractor invoices against geo-tagged field logs and flags material or schedule anomalies automatically.
+          </p>
+          <ul class="flex flex-col gap-gutter-sm pt-2">
+            <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-success mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+              <span>Automated milestone verification before fund disbursement</span>
+            </li>
+            <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-success mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+              <span>Predictive delay modeling across weather and supply chains</span>
+            </li>
+            <li class="flex items-start gap-2.5 font-body text-body-md text-light-on-surface">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-success mt-0.5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+              <span>One-click audit-ready compliance exports</span>
+            </li>
+          </ul>
+        </div>
+        <div class="lg:col-span-6">
+          <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-sm text-light-primary">AI Anomaly Queue</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">2 Pending Review</span>
+            </div>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex items-start justify-between gap-gutter-md">
+              <div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant">PM-2026-WB12 · TRANCHE #04</p>
+                <p class="font-title text-title-sm text-light-on-surface mt-1">Steel reinforcement variance (+4.2%)</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Flagged 14 days prior to contractor invoice submission.</p>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-warning shrink-0" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+            </div>
+            <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded p-gutter-md flex items-start justify-between gap-gutter-md">
+              <div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant">PM-2026-ML03 · DEPOT PHASE 2</p>
+                <p class="font-title text-title-sm text-light-on-surface mt-1">Drone orthomosaic matches 99.1% BOQ</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Ready for automated milestone sign-off ($12.4M).</p>
+              </div>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-success shrink-0" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path><path d="m9 12 2 2 4-4"></path></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Panel: Field Engineers -->
+      <div data-role-panel="engineers" hidden class="role-panel grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl shadow-sm">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-secondary">SITE TELEMETRY &amp; VERIFICATION</span>
+          <h3 class="font-headline text-headline-md text-light-primary">Geo-tagged site logs that sync from offline zones.</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Field engineers capture tamper-proof structural photos, concrete test results, and GPS-anchored progress directly on site—eliminating duplicate paper reporting.
+          </p>
+        </div>
+        <div class="lg:col-span-6">
+          <img src="images/image_5.png" alt="Civil engineer inspecting concrete viaduct with digital tablet" class="w-full aspect-[4/3] object-cover rounded-md border border-light-outline-variant">
+        </div>
+      </div>
+
+      <!-- Role Panel: Contractors -->
+      <div data-role-panel="contractors" hidden class="role-panel grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl shadow-sm">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-secondary">SLA &amp; DISBURSEMENT CLARITY</span>
+          <h3 class="font-headline text-headline-md text-light-primary">Transparent milestone tracking and faster payouts.</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Contractors submit digital BOQ evidence against clear acceptance criteria, cutting invoice review cycles from weeks to days with full audit traceability.
+          </p>
+        </div>
+        <div class="lg:col-span-6 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-title text-title-sm text-light-primary">Contractor SLA Scorecard</span>
+            <span class="font-mono text-mono-sm text-success">96.2 / 100</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Average invoice approval cycle reduced from 28 days to 4.5 days via verified field telemetry.</p>
+        </div>
+      </div>
+
+      <!-- Role Panel: Citizens -->
+      <div data-role-panel="citizens" hidden class="role-panel grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl shadow-sm">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-sm text-light-secondary">OPEN PUBLIC ACCOUNTABILITY</span>
+          <h3 class="font-headline text-headline-md text-light-primary">Every tax dollar mapped to real-world completion.</h3>
+          <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+            Citizens inspect neighborhood roads, bridges, and utilities without login barriers—viewing verified timelines, contractor names, and live spending in plain language.
+          </p>
+        </div>
+        <div class="lg:col-span-6 bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-lg">
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-title text-title-sm text-light-primary">Zero-FOIA Public Feed</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Live Sync</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Public portals pull directly from verified engineering sign-offs—no manual press releases or stale quarterly PDFs.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Forecasting & S-Curve Section -->
+    <section id="intelligence" class="py-16 lg:py-20 bg-light-surface-container-low border-y border-light-outline-variant/60">
+      <div class="max-w-[1280px] mx-auto px-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-headline text-title-lg text-light-primary">Budget vs. Physical S-Curve</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant">AI-forecasted variance across active Q4 corridors</p>
+            </div>
+            <span class="font-mono text-mono-sm text-champagne-gold bg-light-primary px-2.5 py-1 rounded">FY 2026</span>
+          </div>
+          <!-- Clean Architectural SVG Chart -->
+          <svg viewBox="0 0 480 200" class="w-full h-48 overflow-visible" role="img" aria-label="S-Curve comparing planned vs actual infrastructure spend">
+            <g stroke="#D4D1C7" stroke-dasharray="3 3" stroke-width="1">
+              <line x1="36" y1="20" x2="464" y2="20"></line>
+              <line x1="36" y1="70" x2="464" y2="70"></line>
+              <line x1="36" y1="120" x2="464" y2="120"></line>
+              <line x1="36" y1="170" x2="464" y2="170"></line>
+            </g>
+            <!-- Planned Baseline -->
+            <path d="M 36 168 C 140 160, 240 95, 464 26" fill="none" stroke="#77817A" stroke-width="2" stroke-dasharray="5 5"></path>
+            <!-- Actual Verified -->
+            <path d="M 36 168 C 130 154, 220 105, 340 62" fill="none" stroke="#244B40" stroke-width="3" stroke-linecap="round"></path>
+            <!-- AI Forecast -->
+            <path d="M 340 62 C 390 46, 428 36, 464 30" fill="none" stroke="#C6A56B" stroke-width="2.5" stroke-dasharray="4 4"></path>
+            <circle cx="340" cy="62" r="5" fill="#142D29" stroke="#C6A56B" stroke-width="2"></circle>
+            <text x="36" y="190" font-size="11" fill="#4B544E" font-family="DM Sans, sans-serif">Q1</text>
+            <text x="175" y="190" font-size="11" fill="#4B544E" font-family="DM Sans, sans-serif">Q2</text>
+            <text x="315" y="190" font-size="11" fill="#4B544E" font-family="DM Sans, sans-serif">Q3 (Live)</text>
+            <text x="435" y="190" font-size="11" fill="#4B544E" font-family="DM Sans, sans-serif">Q4</text>
+          </svg>
+          <div class="mt-4 pt-3 border-t border-light-outline-variant/60 flex flex-wrap items-center gap-gutter-lg text-body-sm text-light-on-surface-variant">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-light-secondary"></span> Verified Spend</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-champagne-gold"></span> AI Forecast</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-light-outline"></span> Baseline Plan</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <p class="font-mono text-mono-sm text-light-secondary uppercase">Predictive Governance</p>
+          <h2 class="font-headline text-headline-lg text-light-primary text-balance">
+            Catch cost overruns before they become public headlines.
+          </h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+            Traditional portals only report delays months after funds are spent. ProjectMitra’s forecasting engine compares daily field progress against material burn rates—giving commissioners an early intervention window.
+          </p>
+          <div class="pt-2">
+            <!-- COMPONENT: button-with-icon -->
+            <a href="../government-dashboard/GovernmentDashboard.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+              <span data-design-text-token="label-lg">Inspect Live Telemetry</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Public Ledger Snapshot -->
+    <section id="public-ledger" class="py-16 lg:py-20 max-w-[1280px] mx-auto px-gutter-lg">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md mb-8">
+        <div>
+          <p class="font-mono text-mono-sm text-light-secondary uppercase mb-2">Public Transparency Ledger</p>
+          <h2 class="font-headline text-headline-lg text-light-primary">Active Capital Corridors</h2>
+        </div>
+        <a href="../government-dashboard/GovernmentDashboard.html" class="font-label text-label-lg text-light-secondary hover:underline inline-flex items-center gap-1">
+          <span>View all 142 corridors</span>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>
+        </a>
+      </div>
+
+      <div class="w-full overflow-x-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm">
+        <!-- COMPONENT: table-standard -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-3.5 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Project ID</span></th>
+                <th scope="col" class="px-gutter-md py-3.5 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Corridor &amp; Contractor</span></th>
+                <th scope="col" class="px-gutter-md py-3.5 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Health</span></th>
+                <th scope="col" class="px-gutter-md py-3.5 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Completion</span></th>
+                <th scope="col" class="px-gutter-md py-3.5 font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Disbursed</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-light-outline-variant/60">
+              <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-mono text-mono-sm text-light-primary"><span data-design-text-token="mono-sm">PM-2026-NH44</span></td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">NH-44 Elevated Viaduct · Apex InfraBuild</span></td>
+                <td class="px-gutter-md py-4">
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm">On track</span>
+                  </span>
+                </td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums"><span data-design-text-token="body-md">84.6%</span></td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">$48.2M</span></td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-mono text-mono-sm text-light-primary"><span data-design-text-token="mono-sm">PM-2026-ML03</span></td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Metro Line 3 Depot · Meridian Civil Corp</span></td>
+                <td class="px-gutter-md py-4">
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm">On track</span>
+                  </span>
+                </td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums"><span data-design-text-token="body-md">71.2%</span></td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">$112.0M</span></td>
+              </tr>
+              <tr class="hover:bg-light-surface-container-low/60 transition-colors duration-state-change">
+                <td class="px-gutter-md py-4 font-mono text-mono-sm text-light-primary"><span data-design-text-token="mono-sm">PM-2026-WB12</span></td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface"><span data-design-text-token="body-md">Western Bypass Tunnel · Trident Engineering</span></td>
+                <td class="px-gutter-md py-4 min-w-40">
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-warning" aria-hidden="true"></span>
+                    <span data-design-text-token="label-sm">Schedule drift</span>
+                  </span>
+                </td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface tabular-nums"><span data-design-text-token="body-md">53.8%</span></td>
+                <td class="px-gutter-md py-4 font-body text-body-md text-light-on-surface text-right tabular-nums"><span data-design-text-token="body-md">$64.5M</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Deep Navy Enterprise Footer -->
+  <footer class="bg-light-primary text-light-on-primary border-t border-light-primary-container">
+    <div class="max-w-[1280px] mx-auto px-gutter-lg py-12 grid grid-cols-1 md:grid-cols-12 gap-gutter-xl">
+      <div class="md:col-span-5 flex flex-col gap-gutter-sm">
+        <span class="font-headline text-title-lg text-light-on-primary">ProjectMitra</span>
+        <p class="font-body text-body-sm text-light-on-primary-container max-w-sm">
+          AI-powered infrastructure monitoring and public transparency platform connecting agencies, contractors, field engineers, and citizens.
+        </p>
+      </div>
+      <div class="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-gutter-lg">
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-on-primary">Platform</span>
+          <a href="../government-dashboard/GovernmentDashboard.html" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary">Officer Dashboard</a>
+          <a href="#ecosystem" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary">Field Verification</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-on-primary">Transparency</span>
+          <a href="#public-ledger" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary">Public Ledger</a>
+          <a href="#intelligence" class="font-body text-body-sm text-light-on-primary-container hover:text-light-on-primary">AI Risk Engine</a>
+        </div>
+        <div class="flex flex-col gap-2">
+          <span class="font-label text-label-md text-light-on-primary">Compliance</span>
+          <span class="font-body text-body-sm text-light-on-primary-container">ISO 27001 · SOC2 Type II</span>
+          <span class="font-body text-body-sm text-light-on-primary-container">Open Contracting Data</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('.role-tab');
+      var panels = document.querySelectorAll('.role-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var target = tab.getAttribute('data-role-tab');
+          tabs.forEach(function (t) {
+            var active = t === tab;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              t.classList.remove('bg-light-surface-container-lowest', 'text-light-on-surface-variant', 'border', 'border-light-outline-variant');
+              t.classList.add('bg-light-primary', 'text-light-on-primary');
+            } else {
+              t.classList.remove('bg-light-primary', 'text-light-on-primary');
+              t.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface-variant', 'border', 'border-light-outline-variant');
+            }
+          });
+          panels.forEach(function (p) {
+            if (p.getAttribute('data-role-panel') === target) {
+              p.removeAttribute('hidden');
+            } else {
+              p.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

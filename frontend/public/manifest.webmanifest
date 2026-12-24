@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "ProjectMitra Infrastructure Monitoring",
+  "short_name": "ProjectMitra",
+  "description": "Infrastructure project monitoring and field reporting.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F3ED",
+  "theme_color": "#142D29",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+    "name":  "@projectmitra/frontend",
+    "private":  true,
+    "version":  "0.1.0",
+    "type":  "module",
+    "scripts":  {
+                    "dev":  "vite --host 0.0.0.0",
+                    "build":  "tsc -b \u0026\u0026 vite build",
+                    "typecheck":  "tsc -b --pretty false",
+                    "test":  "node --experimental-strip-types --test src/tests/*.test.ts",
+                    "preview":  "vite preview --host 0.0.0.0"
+                },
+    "dependencies":  {
+                         "@tanstack/react-query":  "^5.83.0",
+                         "framer-motion":  "^12.23.12",
+                         "idb":  "^7.1.1",
+                         "leaflet":  "^1.9.4",
+                         "lucide-react":  "^0.468.0",
+                         "react":  "^19.1.1",
+                         "react-dom":  "^19.1.1",
+                         "react-leaflet":  "^5.0.0",
+                         "react-router-dom":  "^7.8.2",
+                         "socket.io-client":  "^4.8.1"
+                     },
+    "devDependencies":  {
+                            "@tailwindcss/vite":  "^4.3.5",
+                            "@types/leaflet":  "^1.9.20",
+                            "@types/react":  "^19.1.12",
+                            "@types/react-dom":  "^19.1.9",
+                            "@vitejs/plugin-react":  "^6.3.1",
+                            "tailwindcss":  "^4.3.5",
+                            "typescript":  "~5.9.2",
+                            "vite":  "^8.4.0",
+                            "@types/node":  "^24.19.5"
+                        }
+}

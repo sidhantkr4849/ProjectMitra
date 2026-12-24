@@ -1,0 +1,29 @@
+{
+    "name":  "projectmitra",
+    "private":  true,
+    "version":  "0.1.0",
+    "workspaces":  [
+                       "frontend",
+                       "backend"
+                   ],
+    "scripts":  {
+                    "dev":  "node tools/dev.mjs",
+                    "dev:api":  "npm --workspace backend run dev",
+                    "dev:web":  "npm --workspace frontend run dev",
+                    "build":  "npm run build --workspace backend \u0026\u0026 npm run build --workspace frontend",
+                    "typecheck":  "npm run typecheck --workspace backend \u0026\u0026 npm run typecheck --workspace frontend",
+                    "test":  "npm run test --workspace backend \u0026\u0026 npm run test --workspace frontend",
+                    "seed":  "npm --workspace backend run seed",
+                    "migrate":  "npm --workspace backend run migrate",
+                    "preview":  "npm --workspace frontend run preview",
+                    "test:e2e":  "playwright test"
+                },
+    "devDependencies":  {
+                            "concurrently":  "^9.2.1",
+                            "@playwright/test":  "^1.59.0"
+                        },
+    "engines":  {
+                    "node":  "\u003e=24.0.0",
+                    "npm":  "\u003e=10.0.0"
+                }
+}

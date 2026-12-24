@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectMitra — Public Citizen Transparency Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-forest': '#142D29',
+        'deep-emerald': '#244B40',
+        'warm-ivory': '#F5F3ED',
+        'champagne-gold': '#C6A56B',
+        'on-champagne-gold': '#142D29',
+        'charcoal': '#202824',
+        'muted-grey': '#77817A',
+        'success': '#26845B',
+        'on-success': '#FFFFFF',
+        'success-container': '#D9F2E6',
+        'on-success-container': '#0E3B27',
+        'warning': '#D69A39',
+        'on-warning': '#202824',
+        'warning-container': '#FAECD4',
+        'on-warning-container': '#5C3D0A',
+        'light-primary': '#142D29',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#244B40',
+        'light-on-primary-container': '#E2F1EC',
+        'light-secondary': '#244B40',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCECE6',
+        'light-on-secondary-container': '#142D29',
+        'light-tertiary': '#755A28',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F5E9D3',
+        'light-on-tertiary-container': '#412D00',
+        'light-error': '#C64D4D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FADDDD',
+        'light-on-error-container': '#6E1818',
+        'light-background': '#F5F3ED',
+        'light-on-background': '#202824',
+        'light-surface': '#F5F3ED',
+        'light-surface-dim': '#E5E2D9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFECE4',
+        'light-surface-container': '#E8E5DC',
+        'light-surface-container-high': '#DFDCD2',
+        'light-surface-container-highest': '#D6D3C8',
+        'light-on-surface': '#202824',
+        'light-surface-variant': '#E4E2DA',
+        'light-on-surface-variant': '#4B544E',
+        'light-outline': '#77817A',
+        'light-outline-variant': '#D4D1C7',
+        'light-inverse-surface': '#142D29',
+        'light-inverse-on-surface': '#F5F3ED',
+        'light-inverse-primary': '#C6A56B',
+        'light-shadow': '#142D29',
+        'light-scrim': '#142D29',
+        'dark-primary': '#A6CFC1',
+        'dark-on-primary': '#0D241F',
+        'dark-primary-container': '#244B40',
+        'dark-on-primary-container': '#E2F1EC',
+        'dark-secondary': '#8BB4A6',
+        'dark-on-secondary': '#0D241F',
+        'dark-secondary-container': '#1C3531',
+        'dark-on-secondary-container': '#CCE8E2',
+        'dark-tertiary': '#C6A56B',
+        'dark-on-tertiary': '#271900',
+        'dark-tertiary-container': '#5B4312',
+        'dark-on-tertiary-container': '#FFEED7',
+        'dark-error': '#FFB3AF',
+        'dark-on-error': '#670310',
+        'dark-error-container': '#871E23',
+        'dark-on-error-container': '#FFDAD8',
+        'dark-background': '#0E1A18',
+        'dark-on-background': '#EAE8E1',
+        'dark-surface': '#0E1A18',
+        'dark-surface-dim': '#0E1A18',
+        'dark-surface-bright': '#263834',
+        'dark-surface-container-lowest': '#091210',
+        'dark-surface-container-low': '#142D29',
+        'dark-surface-container': '#19332E',
+        'dark-surface-container-high': '#223E38',
+        'dark-surface-container-highest': '#2C4A43',
+        'dark-on-surface': '#EAE8E1',
+        'dark-surface-variant': '#334B47',
+        'dark-on-surface-variant': '#BFC9C1',
+        'dark-outline': '#77817A',
+        'dark-outline-variant': '#334B47',
+        'dark-inverse-surface': '#EAE8E1',
+        'dark-inverse-on-surface': '#142D29',
+        'dark-inverse-primary': '#244B40',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'chart-transition': '380ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'chart-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'chart-transition': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .arch-grid {
+      background-image: linear-gradient(to right, rgba(20, 45, 41, 0.035) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(20, 45, 41, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .forest-grid {
+      background-image: linear-gradient(to right, rgba(198, 165, 107, 0.07) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(198, 165, 107, 0.07) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface text-light-on-surface font-body antialiased arch-grid" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Public Civic Header (Zero-Login Transparency) -->
+  <header class="sticky top-0 z-40 bg-light-surface-container-lowest border-b border-light-outline-variant">
+    <div class="max-w-[1280px] mx-auto px-gutter-lg py-3.5 flex items-center justify-between gap-gutter-md">
+      <a href="../landing-page/ProjectMitraLanding.html" class="flex items-center gap-gutter-sm rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary">
+        <div class="w-9 h-9 rounded bg-light-primary border border-champagne-gold/40 flex items-center justify-center text-champagne-gold" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l7-4 7 4v14"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+        </div>
+        <div>
+          <span class="font-headline text-title-lg text-light-primary block leading-none">ProjectMitra</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant block mt-1">CITIZEN TRANSPARENCY PORTAL</span>
+        </div>
+      </a>
+
+      <nav aria-label="Citizen portal navigation" class="hidden md:flex items-center gap-gutter-xl">
+        <a href="#featured-corridors" class="font-label text-label-lg text-light-primary">Active Corridors</a>
+        <a href="#public-ledger" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Open Spend Ledger</a>
+        <a href="../gis-map/LiveMonitoringMap.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Live Map</a>
+      </nav>
+
+      <a href="../government-dashboard/GovernmentDashboard.html" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+        <span>Officer Console</span>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Midnight Forest Editorial Hero & Public Search -->
+    <section class="bg-light-primary text-light-on-primary forest-grid border-b border-light-primary-container">
+      <div class="max-w-[1280px] mx-auto px-gutter-lg py-14 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-end">
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <span class="font-mono text-mono-sm text-champagne-gold uppercase">OPEN CIVIC DATA · NO LOGIN REQUIRED</span>
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-primary text-balance">
+            Track every public road, bridge, and transit project in your district.
+          </h1>
+          <p class="font-body text-body-lg text-light-on-primary-container max-w-prose text-pretty">
+            Verified directly from field engineering inspections and treasury disbursements. Search by district, corridor name, or contractor.
+          </p>
+
+          <div class="mt-2 flex flex-wrap items-center gap-gutter-sm">
+            <div class="relative flex-1 min-w-[240px] max-w-md">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <label for="citizen-search" class="sr-only">Search public projects</label>
+              <input id="citizen-search" type="search" placeholder="Search district, bridge, or metro line..." class="w-full pl-9 pr-3 py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface font-body text-body-md border-0 focus:ring-2 focus:ring-light-secondary">
+            </div>
+            <select id="citizen-district" aria-label="Filter by district" class="rounded bg-light-primary-container text-light-on-primary border border-light-on-primary-container/30 font-label text-label-md py-2.5 pl-3 pr-8">
+              <option value="all">All Districts (142)</option>
+              <option value="Northern Zone">Northern Zone</option>
+              <option value="Metro District">Metro District</option>
+              <option value="Coastal Belt">Coastal Belt</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 grid grid-cols-2 gap-gutter-md border-t lg:border-t-0 lg:border-l border-light-primary-container pt-6 lg:pt-0 lg:pl-gutter-xl">
+          <div>
+            <p class="font-headline text-display-md text-light-on-primary tabular-nums">$18.42B</p>
+            <p class="font-body text-body-sm text-light-on-primary-container mt-1">Public capital tracked</p>
+          </div>
+          <div>
+            <p class="font-headline text-display-md text-success-container tabular-nums">118 / 142</p>
+            <p class="font-body text-body-sm text-light-on-primary-container mt-1">Corridors on schedule</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Public Projects with Realistic Photography -->
+    <section id="featured-corridors" class="max-w-[1280px] mx-auto px-gutter-lg py-12 flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div>
+          <span class="font-mono text-mono-sm text-light-secondary uppercase">VERIFIED FIELD PHOTOGRAPHY</span>
+          <h2 class="font-headline text-headline-lg text-light-primary mt-1">Major Civic Corridors Near You</h2>
+        </div>
+        <span id="citizen-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Showing 3 flagship corridors</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+        <article data-district="Northern Zone" class="citizen-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="images/image_1.png" alt="NH-44 Elevated Viaduct" class="w-full h-48 object-cover">
+            <div class="p-gutter-lg">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-mono-sm text-light-secondary">PM-2026-NH44</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">On Track</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-light-primary">NH-44 Elevated Viaduct</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Northern Zone · Apex InfraBuild Ltd.</p>
+              <div class="mt-4">
+                <div class="flex justify-between text-body-sm mb-1">
+                  <span class="text-light-on-surface-variant">Completion</span>
+                  <span class="font-mono text-light-primary tabular-nums">84.6%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-success rounded-full" style="width: 84.6%;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-3 bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm">
+            <span class="text-light-on-surface-variant">Spent: $48.2M / $56M</span>
+            <span class="text-light-primary">ETA Mar 2027</span>
+          </div>
+        </article>
+
+        <article data-district="Metro District" class="citizen-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="images/image_2.png" alt="Metro Line 3 Depot" class="w-full h-48 object-cover">
+            <div class="p-gutter-lg">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-mono-sm text-light-secondary">PM-2026-ML03</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">On Track</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-light-primary">Metro Line 3 Depot</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Metro District · Meridian Civil Corp</p>
+              <div class="mt-4">
+                <div class="flex justify-between text-body-sm mb-1">
+                  <span class="text-light-on-surface-variant">Completion</span>
+                  <span class="font-mono text-light-primary tabular-nums">71.2%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-success rounded-full" style="width: 71.2%;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-3 bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm">
+            <span class="text-light-on-surface-variant">Spent: $112M / $158M</span>
+            <span class="text-light-primary">ETA Aug 2027</span>
+          </div>
+        </article>
+
+        <article data-district="Coastal Belt" class="citizen-card bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden flex flex-col justify-between">
+          <div>
+            <img src="images/image_3.png" alt="Coastal Flood Barrier" class="w-full h-48 object-cover">
+            <div class="p-gutter-lg">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-mono-sm text-light-secondary">PM-2026-CF08</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">Delayed</span>
+              </div>
+              <h3 class="font-headline text-title-lg text-light-primary">Coastal Flood Barrier</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant mt-1">Coastal Belt · HarborWorks Consortium</p>
+              <div class="mt-4">
+                <div class="flex justify-between text-body-sm mb-1">
+                  <span class="text-light-on-surface-variant">Completion</span>
+                  <span class="font-mono text-light-primary tabular-nums">39.4%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-light-error rounded-full" style="width: 39.4%;"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-gutter-lg py-3 bg-light-surface-container-low border-t border-light-outline-variant flex items-center justify-between font-mono text-mono-sm">
+            <span class="text-light-on-surface-variant">Spent: $31.8M / $68M</span>
+            <span class="text-light-on-error-container">Review Active</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Open Citizen Feedback & Ledger -->
+    <section id="public-ledger" class="max-w-[1280px] mx-auto px-gutter-lg pb-16">
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div>
+          <h2 class="font-headline text-headline-md text-light-primary">Spot a site issue or safety concern?</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant mt-1">Citizen reports route directly to the assigned District Engineer and appear on the public audit log within 24 hours.</p>
+        </div>
+        <button id="report-issue-btn" type="button" class="shrink-0 px-5 py-2.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-lg hover:bg-light-primary transition-colors duration-state-change">
+          Submit Civic Observation
+        </button>
+      </div>
+      <p id="citizen-feedback-msg" class="mt-3 font-mono text-mono-sm text-success hidden">Observation ticket #CIV-9042 logged for District Engineer review.</p>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var select = document.getElementById('citizen-district');
+      var search = document.getElementById('citizen-search');
+      var cards = document.querySelectorAll('.citizen-card');
+      var count = document.getElementById('citizen-count');
+      function applyFilter() {
+        var d = select ? select.value : 'all';
+        var q = search ? search.value.trim().toLowerCase() : '';
+        var vis = 0;
+        cards.forEach(function (c) {
+          var matchD = d === 'all' || c.getAttribute('data-district') === d;
+          var matchQ = !q || c.textContent.toLowerCase().indexOf(q) !== -1;
+          if (matchD && matchQ) { c.hidden = false; vis++; } else { c.hidden = true; }
+        });
+        if (count) count.textContent = 'Showing ' + vis + ' flagship corridor' + (vis === 1 ? '' : 's');
+      }
+      if (select) select.addEventListener('change', applyFilter);
+      if (search) search.addEventListener('input', applyFilter);
+      var btn = document.getElementById('report-issue-btn');
+      var msg = document.getElementById('citizen-feedback-msg');
+      if (btn && msg) btn.addEventListener('click', function () { msg.classList.remove('hidden'); });
+    })();
+  </script>
+
+
+</body></html>

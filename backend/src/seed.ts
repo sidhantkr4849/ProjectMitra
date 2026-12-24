@@ -1,0 +1,61 @@
+import 'dotenv/config';
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+import { UserModel, ProjectModel, MilestoneModel, ProgressReportModel, InspectionModel, FundTransactionModel, NotificationModel, AuditLogModel } from './models.ts';
+
+if(process.env.NODE_ENV==='production')throw new Error('The demonstration seed cannot run in production.');
+const db=process.env.MONGODB_URI||'mongodb://127.0.0.1:27017/projectmitra';
+await mongoose.connect(db);
+const passwordHash=await bcrypt.hash('MitraDemo!2026',12);
+const users=[
+ {name:'Arjun Mehta',email:'officer@projectmitra.local',role:'GOVERNMENT_OFFICER',organization:'National Infrastructure Program Office'},
+ {name:'Kavita Rao',email:'admin@projectmitra.local',role:'GOVERNMENT_ADMIN',organization:'ProjectMitra Demo Administration'},
+ {name:'Demo Government Employee',email:'employee@projectmitra.local',role:'GOVERNMENT_EMPLOYEE',organization:'ProjectMitra Development Demo'},
+ {name:'Apex InfraBuild Ltd.',email:'contractor@projectmitra.local',role:'CONTRACTOR',organization:'Apex InfraBuild Ltd.'},
+ {name:'Meridian Civil Corp',email:'meridian@projectmitra.local',role:'CONTRACTOR',organization:'Meridian Civil Corp'},
+ {name:'Trident Engineering',email:'trident@projectmitra.local',role:'CONTRACTOR',organization:'Trident Engineering'},
+ {name:'Rohan Kulkarni',email:'engineer@projectmitra.local',role:'FIELD_ENGINEER',organization:'Field Engineering Division'},
+ {name:'Priya Sharma',email:'engineer2@projectmitra.local',role:'FIELD_ENGINEER',organization:'Field Engineering Division'},
+ {name:'Nitin Iyer',email:'engineer3@projectmitra.local',role:'FIELD_ENGINEER',organization:'Field Engineering Division'}
+] as const;
+for(const u of users)await UserModel.updateOne({email:u.email},{$set:{...u,passwordHash,isActive:true,demonstration:true}},{upsert:true});
+const user=(email:string)=>UserModel.findOne({email});
+const officer=(await user('officer@projectmitra.local'))!;const employee=(await user('employee@projectmitra.local'))!;const eng=(await user('engineer@projectmitra.local'))!;
+const apex=(await user('contractor@projectmitra.local'))!;const meridian=(await user('meridian@projectmitra.local'))!;const trident=(await user('trident@projectmitra.local'))!;
+const demo=[
+ {projectCode:'PM-2026-NH44',name:'NH-44 Elevated Viaduct',description:'Demonstration record for an elevated highway corridor and associated structural work.',category:'Roads',state:'Delhi',district:'New Delhi',lat:28.6139,lon:77.2090,budget:5600000000,disbursed:4820000000,progress:84.6,status:'ACTIVE',start:'2025-01-12',end:'2027-03-18',contractor:apex,isPublic:true,trend:[63.2,75.1,84.6]},
+ {projectCode:'PM-2026-ML03',name:'Metro Line 3 Depot',description:'Demonstration record for metro depot construction, systems installation and commissioning.',category:'Railways',state:'Delhi',district:'South Delhi',lat:28.5355,lon:77.3910,budget:15800000000,disbursed:11200000000,progress:71.2,status:'ACTIVE',start:'2025-03-03',end:'2027-08-04',contractor:meridian,isPublic:true,trend:[48.4,61.8,71.2]},
+ {projectCode:'PM-2026-WB12',name:'Western Bypass Tunnel',description:'Demonstration record for a tunnel and surface bypass package with drainage and ventilation work.',category:'Roads',state:'Maharashtra',district:'Mumbai Suburban',lat:19.0760,lon:72.8777,budget:11800000000,disbursed:6450000000,progress:53.8,status:'AT_RISK',start:'2025-06-08',end:'2027-11-14',contractor:trident,isPublic:true,trend:[34.0,44.8,53.8]},
+ {projectCode:'PM-2026-CF08',name:'Coastal Flood Barrier',description:'Demonstration record for shoreline flood protection, gates and drainage infrastructure.',category:'Water Infrastructure',state:'Tamil Nadu',district:'Chennai',lat:13.0827,lon:80.2707,budget:6800000000,disbursed:3180000000,progress:39.4,status:'DELAYED',start:'2025-02-17',end:'2028-01-29',contractor:trident,isPublic:true,trend:[22.4,31.0,39.4]},
+ {projectCode:'PM-2026-UI21',name:'Urban Water Infrastructure Project',description:'Demonstration record for water treatment, pumping and distribution upgrades.',category:'Water Infrastructure',state:'Karnataka',district:'Bengaluru Urban',lat:12.9716,lon:77.5946,budget:4200000000,disbursed:2400000000,progress:61.5,status:'ACTIVE',start:'2025-04-10',end:'2027-06-30',contractor:apex,isPublic:true,trend:[40.1,52.3,61.5]},
+ {projectCode:'PM-2026-BR05',name:'Narmada River Bridge Renewal',description:'DEMO DATA · Structural renewal and approach-road improvements for an urban river bridge.',category:'Bridges',state:'Madhya Pradesh',district:'Jabalpur',lat:23.1815,lon:79.9864,budget:1850000000,disbursed:925000000,progress:48.2,status:'ACTIVE',start:'2025-07-01',end:'2027-12-15',contractor:meridian,isPublic:true,trend:[25.0,39.5,48.2]},
+ {projectCode:'PM-2026-GO06',name:'District Administration Building',description:'DEMO DATA · Government office construction with public service counters and accessibility work.',category:'Public Buildings',state:'Madhya Pradesh',district:'Bhopal',lat:23.2599,lon:77.4126,budget:780000000,disbursed:312000000,progress:40.0,status:'ACTIVE',start:'2025-09-15',end:'2027-10-31',contractor:apex,isPublic:true,trend:[19.0,31.0,40.0]},
+ {projectCode:'PM-2026-HS07',name:'Regional Public Hospital Expansion',description:'DEMO DATA · Hospital ward, diagnostic block and utility expansion package.',category:'Public Buildings',state:'Rajasthan',district:'Jaipur',lat:26.9124,lon:75.7873,budget:2450000000,disbursed:1225000000,progress:55.4,status:'AT_RISK',start:'2025-05-20',end:'2027-09-30',contractor:trident,isPublic:true,trend:[28.0,42.7,55.4]},
+ {projectCode:'PM-2026-SC08',name:'Government Secondary School Campus',description:'DEMO DATA · New classroom blocks, sanitation facilities and an accessible school campus.',category:'Public Buildings',state:'Uttar Pradesh',district:'Lucknow',lat:26.8467,lon:80.9462,budget:325000000,disbursed:188500000,progress:63.0,status:'ACTIVE',start:'2025-02-03',end:'2027-05-31',contractor:meridian,isPublic:true,trend:[34.5,49.4,63.0]},
+ {projectCode:'PM-2026-WP09',name:'Jabalpur Water Pipeline Renewal',description:'DEMO DATA · Replacement of distribution mains and service connections across the project district.',category:'Water Infrastructure',state:'Madhya Pradesh',district:'Jabalpur',lat:23.1686,lon:79.9339,budget:960000000,disbursed:422400000,progress:44.0,status:'ACTIVE',start:'2025-08-11',end:'2027-11-30',contractor:apex,isPublic:true,trend:[15.0,31.0,44.0]},
+ {projectCode:'PM-2026-DR10',name:'Indore Urban Drainage Upgrade',description:'DEMO DATA · Storm-water drain rehabilitation and outfall improvements in selected wards.',category:'Water Infrastructure',state:'Madhya Pradesh',district:'Indore',lat:22.7196,lon:75.8577,budget:1100000000,disbursed:715000000,progress:51.0,status:'DELAYED',start:'2025-01-06',end:'2026-11-30',contractor:trident,isPublic:true,trend:[29.0,41.0,51.0]},
+ {projectCode:'PM-2026-RW11',name:'Nagpur Railway Yard Modernization',description:'DEMO DATA · Rail-yard track, signalling and platform infrastructure renewal.',category:'Railways',state:'Maharashtra',district:'Nagpur',lat:21.1458,lon:79.0882,budget:3200000000,disbursed:1600000000,progress:47.5,status:'ACTIVE',start:'2025-06-16',end:'2028-02-28',contractor:meridian,isPublic:true,trend:[22.0,35.5,47.5]}
+] as const;
+let created=0;
+for(const spec of demo){
+ const p=await ProjectModel.findOneAndUpdate({projectCode:spec.projectCode},{$set:{projectCode:spec.projectCode,name:spec.name,description:spec.description,category:spec.category,constructionType:spec.category,department:'DEMO · Public Works and Infrastructure',fundingSource:'DEMO · State infrastructure allocation',location:{state:spec.state,district:spec.district,address:'Demonstration site',coordinates:{type:'Point',coordinates:[spec.lon,spec.lat]}},budget:{sanctioned:spec.budget,disbursed:spec.disbursed},physicalProgress:spec.progress,financialProgress:spec.disbursed/spec.budget*100,startDate:new Date(spec.start),expectedCompletionDate:new Date(spec.end),status:spec.status,contractorId:spec.contractor._id,employeeIds:[employee._id],engineerIds:[eng._id],isPublic:spec.isPublic,createdBy:officer._id,demonstration:true}},{upsert:true,new:true});
+ created++;
+ const milestoneSpecs=[
+  {name:'Site preparation and foundations',part:0.5,status:'APPROVED',approval:'APPROVED',progress:100},
+  {name:'Primary structure and systems',part:0.4,status:'APPROVED',approval:'APPROVED',progress:100},
+  {name:'Testing, finishing and handover',part:0.1,status:spec.status==='DELAYED'?'SUBMITTED':'DRAFT',approval:'PENDING',progress:spec.progress}
+ ];
+ const ms=[];
+ for(let i=0;i<milestoneSpecs.length;i++){const x=milestoneSpecs[i]!;const m=await MilestoneModel.findOneAndUpdate({projectId:p!._id,name:x.name},{$set:{projectId:p!._id,name:x.name,description:'Demonstration milestone for '+spec.name,plannedStartDate:new Date(spec.start),plannedEndDate:new Date(new Date(spec.end).getTime()-(2-i)*1000*60*60*24*90),allocatedAmount:spec.budget*x.part,progressPercentage:x.progress,submissionStatus:x.status,approvalStatus:x.approval,verificationStatus:x.status==='APPROVED'? 'VERIFIED' : 'PENDING',verifiedBy:x.status==='APPROVED'?eng._id:undefined,verifiedAt:x.status==='APPROVED'?new Date():undefined,submittedBy:spec.contractor._id,reviewedBy:officer._id,reviewedAt:new Date(),remarks:'Seeded demonstration record.'}},{upsert:true,new:true});ms.push(m!)}
+ const reportDates=['2026-10-01','2026-11-15','2026-12-22'];
+ for(let i=0;i<3;i++){await ProgressReportModel.updateOne({clientSubmissionId:'demo-'+spec.projectCode+'-'+i},{$set:{clientSubmissionId:'demo-'+spec.projectCode+'-'+i,projectId:p!._id,contractorId:spec.contractor._id,engineerId:eng._id,reportingDate:new Date(reportDates[i]!),description:'Demonstration progress update '+(i+1)+' for '+spec.name,progressPercentage:spec.trend[i]!,completedWork:'Recorded work completed at the demonstration site.',pendingWork:'Next scheduled work package.',submissionSource:'CONTRACTOR',syncStatus:'SYNCED',locationVerificationStatus:'PENDING_REVIEW',coordinates:{latitude:spec.lat,longitude:spec.lon},locationAccuracy:18}},{upsert:true})}
+ await InspectionModel.updateOne({projectId:p!._id,observations:'Seeded demonstration inspection.'},{$set:{projectId:p!._id,engineerId:eng._id,inspectionDate:new Date('2026-12-20'),coordinates:{latitude:spec.lat,longitude:spec.lon},locationAccuracy:18,observations:'Seeded demonstration inspection. This record is fictional.',verifiedProgress:spec.progress,inspectionStatus:'NEEDS_REVIEW',remarks:'Demonstration-only inspection record.'}},{upsert:true});
+ const first=spec.disbursed*.55;const second=spec.disbursed-first;
+ await FundTransactionModel.updateOne({referenceNumber:'DEMO-'+spec.projectCode+'-A'},{$set:{projectId:p!._id,milestoneId:ms[0]!._id,amount:first,transactionType:'DISBURSEMENT',referenceNumber:'DEMO-'+spec.projectCode+'-A',status:'RECORDED',recordedBy:officer._id,recordedAt:new Date('2026-11-20'),remarks:'Demonstration ledger entry; no funds transferred.'}},{upsert:true});
+ await FundTransactionModel.updateOne({referenceNumber:'DEMO-'+spec.projectCode+'-B'},{$set:{projectId:p!._id,milestoneId:ms[1]!._id,amount:second,transactionType:'DISBURSEMENT',referenceNumber:'DEMO-'+spec.projectCode+'-B',status:'RECORDED',recordedBy:officer._id,recordedAt:new Date('2026-12-10'),remarks:'Demonstration ledger entry; no funds transferred.'}},{upsert:true});
+}
+await NotificationModel.updateOne({recipientId:officer._id,title:'Demonstration data loaded'},{$set:{recipientId:officer._id,type:'PROJECT_ASSIGNMENT',title:'Demonstration data loaded',message:'ProjectMitra seeded fictional academic demonstration records.',isRead:false}},{upsert:true});
+await AuditLogModel.updateOne({actorId:officer._id,action:'DEMO_DATA_SEEDED'},{$set:{actorId:officer._id,actorRole:officer.role,action:'DEMO_DATA_SEEDED',resourceType:'Project',resourceId:(await ProjectModel.findOne({projectCode:'PM-2026-NH44'}))!._id,metadata:{demonstration:true,projectCount:demo.length},timestamp:new Date()}},{upsert:true});
+console.log('Seeded or refreshed '+created+' fictional demonstration projects and role accounts.');
+console.log('Development-only password for all demo accounts: MitraDemo!2026');
+await mongoose.disconnect();

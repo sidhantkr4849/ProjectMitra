@@ -1,0 +1,879 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectMitra — Project Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-forest': '#142D29',
+        'deep-emerald': '#244B40',
+        'warm-ivory': '#F5F3ED',
+        'champagne-gold': '#C6A56B',
+        'on-champagne-gold': '#142D29',
+        'charcoal': '#202824',
+        'muted-grey': '#77817A',
+        'success': '#26845B',
+        'on-success': '#FFFFFF',
+        'success-container': '#D9F2E6',
+        'on-success-container': '#0E3B27',
+        'warning': '#D69A39',
+        'on-warning': '#202824',
+        'warning-container': '#FAECD4',
+        'on-warning-container': '#5C3D0A',
+        'light-primary': '#142D29',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#244B40',
+        'light-on-primary-container': '#E2F1EC',
+        'light-secondary': '#244B40',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCECE6',
+        'light-on-secondary-container': '#142D29',
+        'light-tertiary': '#755A28',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F5E9D3',
+        'light-on-tertiary-container': '#412D00',
+        'light-error': '#C64D4D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FADDDD',
+        'light-on-error-container': '#6E1818',
+        'light-background': '#F5F3ED',
+        'light-on-background': '#202824',
+        'light-surface': '#F5F3ED',
+        'light-surface-dim': '#E5E2D9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFECE4',
+        'light-surface-container': '#E8E5DC',
+        'light-surface-container-high': '#DFDCD2',
+        'light-surface-container-highest': '#D6D3C8',
+        'light-on-surface': '#202824',
+        'light-surface-variant': '#E4E2DA',
+        'light-on-surface-variant': '#4B544E',
+        'light-outline': '#77817A',
+        'light-outline-variant': '#D4D1C7',
+        'light-inverse-surface': '#142D29',
+        'light-inverse-on-surface': '#F5F3ED',
+        'light-inverse-primary': '#C6A56B',
+        'light-shadow': '#142D29',
+        'light-scrim': '#142D29',
+        'dark-primary': '#A6CFC1',
+        'dark-on-primary': '#0D241F',
+        'dark-primary-container': '#244B40',
+        'dark-on-primary-container': '#E2F1EC',
+        'dark-secondary': '#8BB4A6',
+        'dark-on-secondary': '#0D241F',
+        'dark-secondary-container': '#1C3531',
+        'dark-on-secondary-container': '#CCE8E2',
+        'dark-tertiary': '#C6A56B',
+        'dark-on-tertiary': '#271900',
+        'dark-tertiary-container': '#5B4312',
+        'dark-on-tertiary-container': '#FFEED7',
+        'dark-error': '#FFB3AF',
+        'dark-on-error': '#670310',
+        'dark-error-container': '#871E23',
+        'dark-on-error-container': '#FFDAD8',
+        'dark-background': '#0E1A18',
+        'dark-on-background': '#EAE8E1',
+        'dark-surface': '#0E1A18',
+        'dark-surface-dim': '#0E1A18',
+        'dark-surface-bright': '#263834',
+        'dark-surface-container-lowest': '#091210',
+        'dark-surface-container-low': '#142D29',
+        'dark-surface-container': '#19332E',
+        'dark-surface-container-high': '#223E38',
+        'dark-surface-container-highest': '#2C4A43',
+        'dark-on-surface': '#EAE8E1',
+        'dark-surface-variant': '#334B47',
+        'dark-on-surface-variant': '#BFC9C1',
+        'dark-outline': '#77817A',
+        'dark-outline-variant': '#334B47',
+        'dark-inverse-surface': '#EAE8E1',
+        'dark-inverse-on-surface': '#142D29',
+        'dark-inverse-primary': '#244B40',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'chart-transition': '380ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'chart-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'chart-transition': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .arch-grid {
+      background-image: linear-gradient(to right, rgba(20, 45, 41, 0.035) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(20, 45, 41, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .forest-grid {
+      background-image: linear-gradient(to right, rgba(198, 165, 107, 0.07) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(198, 165, 107, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface text-light-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Midnight Forest Left Navigation Rail (Exact Shell) -->
+    <aside class="w-full lg:w-60 shrink-0 lg:min-h-[1024px] bg-light-primary text-light-on-primary flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-light-primary-container" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="p-gutter-md flex flex-col gap-gutter-lg">
+        <a href="../landing-page/ProjectMitraLanding.html" class="flex items-center gap-gutter-sm px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne-gold">
+          <div class="w-8 h-8 rounded bg-light-primary-container border border-champagne-gold/40 flex items-center justify-center text-champagne-gold" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"></path>
+              <path d="M5 21V7l7-4 7 4v14"></path>
+              <path d="M9 21v-6h6v6"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="font-headline text-title-md text-light-on-primary block leading-none">ProjectMitra</span>
+            <span class="font-mono text-mono-sm text-champagne-gold block mt-1">GOV-OS v4.2</span>
+          </div>
+        </a>
+
+        <nav aria-label="Dashboard sections" class="flex lg:flex-col gap-1 overflow-x-auto">
+          <a href="../government-dashboard/GovernmentDashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+            <span>Command Overview</span>
+          </a>
+          <a href="../gis-map/LiveMonitoringMap.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" x2="9" y1="3" y2="18"></line><line x1="15" x2="15" y1="6" y2="21"></line></svg>
+            <span>GIS Corridor Map</span>
+          </a>
+          <a href="../project-management/ProjectManagement.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary-container text-light-on-primary border-l-2 border-champagne-gold font-label text-label-lg whitespace-nowrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-champagne-gold shrink-0" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+            <span>Project Management</span>
+          </a>
+          <a href="../ai-insights/AIInsights.html" class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a4 4 0 0 0 8 0v-2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z"></path><path d="M9 12h6"></path></svg>
+              <span>AI Insights</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-champagne-gold text-on-champagne-gold font-mono text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="../fund-management/FundManagement.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+            <span>Fund Management</span>
+          </a>
+          <a href="../contractor-dashboard/ContractorDashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path></svg>
+            <span>Contractor Portal</span>
+          </a>
+          <a href="../field-engineer/FieldEngineerPanel.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            <span>Field Engineer</span>
+          </a>
+          <a href="../citizen-portal/CitizenPortal.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+            <span>Citizen Portal</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Officer Identity Block -->
+      <div class="hidden lg:flex items-center gap-gutter-sm p-gutter-md border-t border-light-primary-container">
+        <div class="w-9 h-9 rounded-full bg-champagne-gold border border-champagne-gold flex items-center justify-center font-label text-label-md text-on-champagne-gold">AM</div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-light-on-primary truncate">Arjun Mehta</p>
+          <p class="font-body text-body-sm text-light-on-primary-container truncate">Chief Program Officer</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Project Management Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 arch-grid">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-3.5 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-title-lg text-light-primary">Project Management</h1>
+          <div class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live telemetry active" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">FY 2026–27 Portfolio</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <div class="relative min-w-[200px] sm:w-64">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <label for="pm-search" class="sr-only">Search projects</label>
+            <input id="pm-search" type="search" placeholder="Search projects..." class="w-full pl-9 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-light-secondary">
+          </div>
+
+          <button id="toggle-filter-btn" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md sm:text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" x2="21" y1="6" y2="6"></line><line x1="7" x2="17" y1="12" y2="12"></line><line x1="11" x2="13" y1="18" y2="18"></line></svg>
+            <span data-design-text-token="label-lg">Filter</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md sm:text-label-lg hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+            <span data-design-text-token="label-lg">Export</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button id="open-create-modal-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md sm:text-label-lg shadow-sm hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary transition-colors duration-state-change">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+            <span data-design-text-token="label-lg">Create New Project</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="project-management" class="p-gutter-lg flex flex-col gap-gutter-lg max-w-[1440px]">
+        <!-- Unified Midnight Forest Overview Strip -->
+        <section aria-label="Project overview metrics" class="rounded-md bg-light-primary text-light-on-primary forest-grid border border-light-primary-container shadow-md overflow-hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-light-primary-container">
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">Total Projects</span>
+              <p id="stat-total" class="font-headline text-display-md text-light-on-primary tabular-nums">142</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">$18.42B total sanctioned</p>
+            </div>
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">Active Projects</span>
+              <p class="font-headline text-display-md text-success-container tabular-nums">118</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">83.1% in active execution</p>
+            </div>
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">Completed Projects</span>
+              <p class="font-headline text-display-md text-light-on-primary tabular-nums">19</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">Handed over &amp; audited</p>
+            </div>
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">Delayed Projects</span>
+              <p class="font-headline text-display-md text-light-error-container tabular-nums">5</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">Requires SLA escalation</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project Table Card with Filter Tabs -->
+        <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+          <div id="filter-bar" class="px-gutter-lg py-4 border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter projects by status">
+              <button type="button" data-pm-filter="all" class="pm-filter-btn px-3.5 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">All Projects</button>
+              <button type="button" data-pm-filter="ongoing" class="pm-filter-btn px-3.5 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">Ongoing</button>
+              <button type="button" data-pm-filter="completed" class="pm-filter-btn px-3.5 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">Completed</button>
+              <button type="button" data-pm-filter="delayed" class="pm-filter-btn px-3.5 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">Delayed</button>
+              <button type="button" data-pm-filter="at-risk" class="pm-filter-btn px-3.5 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">At Risk</button>
+            </div>
+            <span id="table-count" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Showing 5 projects</span>
+          </div>
+
+          <div class="w-full overflow-x-auto">
+            <!-- COMPONENT: table-interactive -->
+            <div data-component-id="table-interactive" data-component-type="table" data-component-variant="interactive">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Project ID</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Project Name</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Location</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Assigned Contractor</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Budget</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Progress</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant min-w-36"><span data-design-text-token="label-md">Status</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant"><span data-design-text-token="label-md">Expected Completion</span></th>
+                    <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-light-on-surface-variant text-right"><span data-design-text-token="label-md">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="pm-table-body" class="divide-y divide-light-outline-variant/60">
+                  <tr data-pm-id="NH44" data-pm-status="ongoing" class="pm-row bg-light-secondary-container/15 hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-primary whitespace-nowrap">PM-2026-NH44</td>
+                    <td class="px-gutter-md py-3.5 font-title text-title-sm text-light-on-surface">NH-44 Elevated Viaduct</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">Northern Zone</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface">Apex InfraBuild Ltd.</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums">$56.0M</td>
+                    <td class="px-gutter-md py-3.5">
+                      <div class="flex items-center gap-2">
+                        <div class="w-20 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-success rounded-full" style="width: 84.6%;"></div></div>
+                        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">84.6%</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success"></span> Ongoing
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">18 Mar 2027</td>
+                    <td class="px-gutter-md py-3.5 text-right">
+                      <button type="button" data-inspect-id="NH44" class="inspect-btn px-3 py-1 rounded text-light-secondary hover:bg-light-secondary-container/40 font-label text-label-md transition-colors duration-state-change">Inspect</button>
+                    </td>
+                  </tr>
+
+                  <tr data-pm-id="WB12" data-pm-status="at-risk" class="pm-row hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-primary whitespace-nowrap">PM-2026-WB12</td>
+                    <td class="px-gutter-md py-3.5 font-title text-title-sm text-light-on-surface">Western Bypass Tunnel</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">Western Corridor</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface">Trident Engineering</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums">$118.0M</td>
+                    <td class="px-gutter-md py-3.5">
+                      <div class="flex items-center gap-2">
+                        <div class="w-20 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-warning rounded-full" style="width: 53.8%;"></div></div>
+                        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">53.8%</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-warning"></span> At Risk
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">14 Nov 2027</td>
+                    <td class="px-gutter-md py-3.5 text-right">
+                      <button type="button" data-inspect-id="WB12" class="inspect-btn px-3 py-1 rounded text-light-secondary hover:bg-light-secondary-container/40 font-label text-label-md transition-colors duration-state-change">Inspect</button>
+                    </td>
+                  </tr>
+
+                  <tr data-pm-id="CF08" data-pm-status="delayed" class="pm-row hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-primary whitespace-nowrap">PM-2026-CF08</td>
+                    <td class="px-gutter-md py-3.5 font-title text-title-sm text-light-on-surface">Coastal Flood Barrier</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">Coastal Belt</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface">HarborWorks Consortium</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums">$68.0M</td>
+                    <td class="px-gutter-md py-3.5">
+                      <div class="flex items-center gap-2">
+                        <div class="w-20 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-light-error rounded-full" style="width: 39.4%;"></div></div>
+                        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">39.4%</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-light-error"></span> Delayed
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">29 Jan 2028</td>
+                    <td class="px-gutter-md py-3.5 text-right">
+                      <button type="button" data-inspect-id="CF08" class="inspect-btn px-3 py-1 rounded text-light-secondary hover:bg-light-secondary-container/40 font-label text-label-md transition-colors duration-state-change">Inspect</button>
+                    </td>
+                  </tr>
+
+                  <tr data-pm-id="ML03" data-pm-status="ongoing" class="pm-row hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-primary whitespace-nowrap">PM-2026-ML03</td>
+                    <td class="px-gutter-md py-3.5 font-title text-title-sm text-light-on-surface">Metro Line 3 Depot</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">Metro District</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface">Meridian Civil Corp</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums">$158.0M</td>
+                    <td class="px-gutter-md py-3.5">
+                      <div class="flex items-center gap-2">
+                        <div class="w-20 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-success rounded-full" style="width: 71.2%;"></div></div>
+                        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">71.2%</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-success"></span> Ongoing
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">04 Aug 2027</td>
+                    <td class="px-gutter-md py-3.5 text-right">
+                      <button type="button" data-inspect-id="ML03" class="inspect-btn px-3 py-1 rounded text-light-secondary hover:bg-light-secondary-container/40 font-label text-label-md transition-colors duration-state-change">Inspect</button>
+                    </td>
+                  </tr>
+
+                  <tr data-pm-id="RB02" data-pm-status="completed" class="pm-row hover:bg-light-surface-container-low/70 transition-colors duration-state-change">
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-primary whitespace-nowrap">PM-2025-RB02</td>
+                    <td class="px-gutter-md py-3.5 font-title text-title-sm text-light-on-surface">Riverfront Transit Bridge</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant">Metro District</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface">Vanguard Structurals</td>
+                    <td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums">$42.5M</td>
+                    <td class="px-gutter-md py-3.5">
+                      <div class="flex items-center gap-2">
+                        <div class="w-20 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-light-secondary rounded-full" style="width: 100%;"></div></div>
+                        <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">100%</span>
+                      </div>
+                    </td>
+                    <td class="px-gutter-md py-3.5">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-light-secondary"></span> Completed
+                      </span>
+                    </td>
+                    <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-on-surface-variant tabular-nums">10 Nov 2026</td>
+                    <td class="px-gutter-md py-3.5 text-right">
+                      <button type="button" data-inspect-id="RB02" class="inspect-btn px-3 py-1 rounded text-light-secondary hover:bg-light-secondary-container/40 font-label text-label-md transition-colors duration-state-change">Inspect</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project Details Information Panel -->
+        <section aria-label="Selected project details" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm p-gutter-lg">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant">
+            <div>
+              <div class="flex items-center gap-2.5">
+                <span id="detail-code" class="font-mono text-mono-md text-light-secondary">PM-2026-NH44</span>
+                <span id="detail-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Ongoing</span>
+              </div>
+              <h2 id="detail-title" class="font-headline text-headline-md text-light-primary mt-1">NH-44 Elevated Viaduct</h2>
+              <p id="detail-overview" class="font-body text-body-md text-light-on-surface-variant mt-1 max-w-3xl">
+                6-lane precast segmental elevated highway corridor spanning 14.2 km across Northern Zone, reducing arterial freight congestion by 38%.
+              </p>
+            </div>
+            <div class="flex items-center gap-gutter-sm">
+              <span class="font-label text-label-sm text-light-on-surface-variant">Contractor:</span>
+              <span id="detail-contractor" class="font-title text-title-sm text-light-primary">Apex InfraBuild Ltd.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg pt-gutter-lg">
+            <!-- Column 1: Budget & Timeline (4 cols) -->
+            <div class="lg:col-span-4 flex flex-col gap-gutter-md">
+              <div class="bg-light-surface-container-low border border-light-outline-variant/70 rounded p-gutter-md">
+                <h3 class="font-title text-title-sm text-light-primary mb-3">Budget Information</h3>
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Disbursed to date</span>
+                  <span id="detail-disbursed" class="font-headline text-title-lg text-light-primary tabular-nums">$48.2M</span>
+                </div>
+                <div class="flex items-baseline justify-between mb-3">
+                  <span class="font-body text-body-sm text-light-on-surface-variant">Sanctioned budget</span>
+                  <span id="detail-budget" class="font-mono text-mono-md text-light-on-surface tabular-nums">$56.0M</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div id="detail-budget-bar" class="h-full bg-light-secondary rounded-full" style="width: 86%;"></div>
+                </div>
+              </div>
+
+              <div class="bg-light-surface-container-low border border-light-outline-variant/70 rounded p-gutter-md">
+                <h3 class="font-title text-title-sm text-light-primary mb-3">Timeline</h3>
+                <div class="grid grid-cols-2 gap-gutter-sm">
+                  <div>
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">Commencement</span>
+                    <span id="detail-start" class="font-mono text-mono-md text-light-on-surface tabular-nums">12 Jan 2025</span>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">Expected Completion</span>
+                    <span id="detail-eta" class="font-mono text-mono-md text-light-on-surface tabular-nums">18 Mar 2027</span>
+                  </div>
+                </div>
+                <p id="detail-schedule-note" class="font-body text-body-sm text-on-success-container mt-2.5">Tracking 4 days ahead of Q4 baseline.</p>
+              </div>
+            </div>
+
+            <!-- Column 2: Milestones & Progress History (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-md">
+              <div class="border border-light-outline-variant/80 rounded p-gutter-md">
+                <h3 class="font-title text-title-sm text-light-primary mb-3">Milestones</h3>
+                <ul id="detail-milestones" class="flex flex-col gap-2.5">
+                  <li class="flex items-center justify-between text-body-sm pb-2 border-b border-light-outline-variant/50">
+                    <span class="text-light-on-surface">Pier 14 structural concrete pour</span>
+                    <span class="font-mono text-mono-sm text-success">Verified</span>
+                  </li>
+                  <li class="flex items-center justify-between text-body-sm pb-2 border-b border-light-outline-variant/50">
+                    <span class="text-light-on-surface">Precast girder launch (Span 9)</span>
+                    <span class="font-mono text-mono-sm text-success">Verified</span>
+                  </li>
+                  <li class="flex items-center justify-between text-body-sm">
+                    <span class="text-light-on-surface">Deck waterproofing &amp; asphalt</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">Scheduled</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="border border-light-outline-variant/80 rounded p-gutter-md">
+                <h3 class="font-title text-title-sm text-light-primary mb-3">Progress History</h3>
+                <ul id="detail-history" class="flex flex-col gap-2">
+                  <li class="flex items-start justify-between gap-2 text-body-sm">
+                    <span class="text-light-on-surface">Geo-tagged drone orthomosaic uploaded (84.6%)</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">22 Dec</span>
+                  </li>
+                  <li class="flex items-start justify-between gap-2 text-body-sm">
+                    <span class="text-light-on-surface">Tranche #03 ($11.4M) cleared by AI audit</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0">08 Dec</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Column 3: Assigned Engineers (3 cols) -->
+            <div class="lg:col-span-3 border border-light-outline-variant/80 rounded p-gutter-md flex flex-col justify-between">
+              <div>
+                <h3 class="font-title text-title-sm text-light-primary mb-3">Assigned Engineers</h3>
+                <ul id="detail-engineers" class="flex flex-col gap-3">
+                  <li class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-sm shrink-0">RK</div>
+                    <div class="min-w-0">
+                      <p class="font-title text-title-sm text-light-on-surface truncate">Rohan Kulkarni</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant truncate">Lead Structural Engineer</p>
+                    </div>
+                  </li>
+                  <li class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-sm shrink-0">PS</div>
+                    <div class="min-w-0">
+                      <p class="font-title text-title-sm text-light-on-surface truncate">Priya Sharma</p>
+                      <p class="font-body text-body-sm text-light-on-surface-variant truncate">Field QA Inspector</p>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="pt-4 mt-4 border-t border-light-outline-variant/60">
+                <a href="../gis-map/LiveMonitoringMap.html" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container transition-colors duration-state-change">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" x2="9" y1="3" y2="18"></line><line x1="15" x2="15" y1="6" y2="21"></line></svg>
+                  <span>View on GIS Map</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add New Project Modal -->
+  <div id="new-project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 flex items-center justify-center p-gutter-md bg-light-scrim/50 backdrop-blur-sm">
+    <div class="w-full max-w-xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-xl overflow-hidden">
+      <div class="px-gutter-lg py-4 border-b border-light-outline-variant flex items-center justify-between">
+        <div>
+          <h2 id="modal-title" class="font-headline text-title-lg text-light-primary">Create New Project</h2>
+          <p class="font-body text-body-sm text-light-on-surface-variant">Register a sanctioned capital project into ProjectMitra oversight</p>
+        </div>
+        <button id="close-modal-btn" type="button" aria-label="Close modal" class="w-8 h-8 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+        </button>
+      </div>
+
+      <form id="create-project-form" class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="new-name" class="block font-label text-label-md text-light-on-surface mb-1">Project Name</label>
+            <input id="new-name" type="text" required placeholder="e.g. Ring Road Phase 4" class="w-full rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-secondary focus:ring-light-secondary">
+          </div>
+          <div>
+            <label for="new-location" class="block font-label text-label-md text-light-on-surface mb-1">Location / Zone</label>
+            <select id="new-location" class="w-full rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-secondary focus:ring-light-secondary">
+              <option>Northern Zone</option>
+              <option>Metro District</option>
+              <option>Western Corridor</option>
+              <option>Coastal Belt</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="new-contractor" class="block font-label text-label-md text-light-on-surface mb-1">Assigned Contractor</label>
+            <input id="new-contractor" type="text" required placeholder="e.g. Apex InfraBuild Ltd." class="w-full rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-secondary focus:ring-light-secondary">
+          </div>
+          <div>
+            <label for="new-budget" class="block font-label text-label-md text-light-on-surface mb-1">Sanctioned Budget ($M)</label>
+            <input id="new-budget" type="number" step="0.1" required placeholder="45.0" class="w-full rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-secondary focus:ring-light-secondary">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label for="new-eta" class="block font-label text-label-md text-light-on-surface mb-1">Expected Completion</label>
+            <input id="new-eta" type="text" required placeholder="e.g. 30 Jun 2028" class="w-full rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-secondary focus:ring-light-secondary">
+          </div>
+          <div>
+            <label for="new-engineer" class="block font-label text-label-md text-light-on-surface mb-1">Lead Field Engineer</label>
+            <input id="new-engineer" type="text" required placeholder="e.g. Vikram Nair" class="w-full rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-secondary focus:ring-light-secondary">
+          </div>
+        </div>
+
+        <div>
+          <label for="new-scope" class="block font-label text-label-md text-light-on-surface mb-1">Project Overview</label>
+          <textarea id="new-scope" rows="2" placeholder="Concise scope and public transparency summary..." class="w-full rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md focus:border-light-secondary focus:ring-light-secondary"></textarea>
+        </div>
+
+        <div class="pt-gutter-sm border-t border-light-outline-variant flex items-center justify-end gap-gutter-sm">
+          <button id="cancel-modal-btn" type="button" class="px-4 py-2 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded bg-light-secondary text-light-on-secondary font-label text-label-md hover:bg-light-primary shadow-sm">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var detailsData = {
+        NH44: {
+          code: 'PM-2026-NH44', badge: 'Ongoing', badgeCls: 'bg-success-container text-on-success-container',
+          title: 'NH-44 Elevated Viaduct',
+          overview: '6-lane precast segmental elevated highway corridor spanning 14.2 km across Northern Zone, reducing arterial freight congestion by 38%.',
+          contractor: 'Apex InfraBuild Ltd.', disbursed: '$48.2M', budget: '$56.0M', budgetPct: '86%',
+          start: '12 Jan 2025', eta: '18 Mar 2027', scheduleNote: 'Tracking 4 days ahead of Q4 baseline.', scheduleCls: 'text-success',
+          milestones: [['Pier 14 structural concrete pour', 'Verified', 'text-success'], ['Precast girder launch (Span 9)', 'Verified', 'text-success'], ['Deck waterproofing & asphalt', 'Scheduled', 'text-light-on-surface-variant']],
+          history: [['Geo-tagged drone orthomosaic uploaded (84.6%)', '22 Dec'], ['Tranche #03 ($11.4M) cleared by AI audit', '08 Dec']],
+          engineers: [['RK', 'Rohan Kulkarni', 'Lead Structural Engineer', 'bg-light-primary text-light-on-primary'], ['PS', 'Priya Sharma', 'Field QA Inspector', 'bg-light-secondary text-light-on-secondary']]
+        },
+        WB12: {
+          code: 'PM-2026-WB12', badge: 'At Risk', badgeCls: 'bg-warning-container text-on-warning-container',
+          title: 'Western Bypass Tunnel',
+          overview: 'Twin-bore 4.8 km urban arterial tunnel with automated ventilation and emergency egress telemetry.',
+          contractor: 'Trident Engineering', disbursed: '$64.5M', budget: '$118.0M', budgetPct: '55%',
+          start: '03 Mar 2025', eta: '14 Nov 2027', scheduleNote: 'Monsoon groundwater ingress projects 12-day TBM drift.', scheduleCls: 'text-warning',
+          milestones: [['Portal excavation & shoring', 'Verified', 'text-success'], ['TBM Segment Ring #140', 'In Review', 'text-warning'], ['Ventilation shaft lining', 'Scheduled', 'text-light-on-surface-variant']],
+          history: [['AI flagged +4.2% dewatering pump usage', '20 Dec'], ['TBM advance log synced from site', '15 Dec']],
+          engineers: [['AM', 'Ananya Menon', 'Tunneling Lead', 'bg-light-primary text-light-on-primary'], ['SD', 'Siddharth Rao', 'Geotech Engineer', 'bg-light-secondary text-light-on-secondary']]
+        },
+        CF08: {
+          code: 'PM-2026-CF08', badge: 'Delayed', badgeCls: 'bg-light-error-container text-light-on-error-container',
+          title: 'Coastal Flood Barrier',
+          overview: 'Tidal surge protection wall and automated sluice gate network shielding 18 km of low-lying coastal wards.',
+          contractor: 'HarborWorks Consortium', disbursed: '$31.8M', budget: '$68.0M', budgetPct: '47%',
+          start: '19 May 2025', eta: '29 Jan 2028', scheduleNote: '26-day delay due to tidal surge and steel piling variance.', scheduleCls: 'text-light-error',
+          milestones: [['Cofferdam sheet piling', 'Delayed', 'text-light-error'], ['Sluice gate fabrication', 'In Review', 'text-warning'], ['Seaward armor rock placement', 'Scheduled', 'text-light-on-surface-variant']],
+          history: [['SLA escalation notice issued to contractor', '21 Dec'], ['Marine piling inspection failed tide window', '11 Dec']],
+          engineers: [['NK', 'Nikhil Kapoor', 'Marine Civil Lead', 'bg-light-primary text-light-on-primary'], ['TG', 'Tara Gupta', 'Hydrology Specialist', 'bg-light-secondary text-light-on-secondary']]
+        },
+        ML03: {
+          code: 'PM-2026-ML03', badge: 'Ongoing', badgeCls: 'bg-success-container text-on-success-container',
+          title: 'Metro Line 3 Depot',
+          overview: 'Automated 24-bay metro train stabling yard, heavy maintenance workshop, and solar traction substation.',
+          contractor: 'Meridian Civil Corp', disbursed: '$112.0M', budget: '$158.0M', budgetPct: '71%',
+          start: '08 Nov 2024', eta: '04 Aug 2027', scheduleNote: 'On schedule; 99.1% BOQ match via drone scan.', scheduleCls: 'text-success',
+          milestones: [['Stabling yard track laying', 'Verified', 'text-success'], ['25kV OHE mast erection', 'Verified', 'text-success'], ['Signaling relay room fit-out', 'In Review', 'text-warning']],
+          history: [['Drone orthomosaic verified stabling bays 1–8', '22 Dec'], ['Traction transformer delivery logged', '14 Dec']],
+          engineers: [['VR', 'Vikram Roy', 'Rail Systems Lead', 'bg-light-primary text-light-on-primary'], ['KM', 'Kavita Nair', 'MEP QA Engineer', 'bg-light-secondary text-light-on-secondary']]
+        },
+        RB02: {
+          code: 'PM-2025-RB02', badge: 'Completed', badgeCls: 'bg-light-secondary-container text-light-on-secondary-container',
+          title: 'Riverfront Transit Bridge',
+          overview: 'Cable-stayed multimodal bridge connecting Metro District East and Central Bus Terminal.',
+          contractor: 'Vanguard Structurals', disbursed: '$42.5M', budget: '$42.5M', budgetPct: '100%',
+          start: '14 Feb 2024', eta: '10 Nov 2026', scheduleNote: 'Completed 9 days ahead of final handover.', scheduleCls: 'text-success',
+          milestones: [['Load-test certification', 'Verified', 'text-success'], ['LED architectural lighting', 'Verified', 'text-success'], ['Public handover audit', 'Verified', 'text-success']],
+          history: [['Final completion certificate published', '10 Nov'], ['100% citizen ledger audit closed', '05 Nov']],
+          engineers: [['AS', 'Arvind Sen', 'Bridge Chief Engineer', 'bg-light-primary text-light-on-primary'], ['MJ', 'Meera Joshi', 'Final Audit Officer', 'bg-light-secondary text-light-on-secondary']]
+        }
+      };
+
+      function renderDetails(id) {
+        var d = detailsData[id];
+        if (!d) return;
+        document.querySelectorAll('.pm-row').forEach(function (r) {
+          if (r.getAttribute('data-pm-id') === id) r.classList.add('bg-light-secondary-container/15');
+          else r.classList.remove('bg-light-secondary-container/15');
+        });
+        document.getElementById('detail-code').textContent = d.code;
+        var badge = document.getElementById('detail-badge');
+        badge.textContent = d.badge;
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-label text-label-sm ' + d.badgeCls;
+        document.getElementById('detail-title').textContent = d.title;
+        document.getElementById('detail-overview').textContent = d.overview;
+        document.getElementById('detail-contractor').textContent = d.contractor;
+        document.getElementById('detail-disbursed').textContent = d.disbursed;
+        document.getElementById('detail-budget').textContent = d.budget;
+        document.getElementById('detail-budget-bar').style.width = d.budgetPct;
+        document.getElementById('detail-start').textContent = d.start;
+        document.getElementById('detail-eta').textContent = d.eta;
+        var note = document.getElementById('detail-schedule-note');
+        note.textContent = d.scheduleNote;
+        note.className = 'font-body text-body-sm mt-2.5 ' + d.scheduleCls;
+
+        var msUl = document.getElementById('detail-milestones');
+        msUl.innerHTML = '';
+        d.milestones.forEach(function (m, i) {
+          var li = document.createElement('li');
+          li.className = 'flex items-center justify-between text-body-sm' + (i < d.milestones.length - 1 ? ' pb-2 border-b border-light-outline-variant/50' : '');
+          li.innerHTML = '<span class="text-light-on-surface"></span><span class="font-mono text-mono-sm ' + m[2] + '"></span>';
+          li.children[0].textContent = m[0];
+          li.children[1].textContent = m[1];
+          msUl.appendChild(li);
+        });
+
+        var histUl = document.getElementById('detail-history');
+        histUl.innerHTML = '';
+        d.history.forEach(function (h) {
+          var li = document.createElement('li');
+          li.className = 'flex items-start justify-between gap-2 text-body-sm';
+          li.innerHTML = '<span class="text-light-on-surface"></span><span class="font-mono text-mono-sm text-light-on-surface-variant shrink-0"></span>';
+          li.children[0].textContent = h[0];
+          li.children[1].textContent = h[1];
+          histUl.appendChild(li);
+        });
+
+        var engUl = document.getElementById('detail-engineers');
+        engUl.innerHTML = '';
+        d.engineers.forEach(function (e) {
+          var li = document.createElement('li');
+          li.className = 'flex items-center gap-2.5';
+          li.innerHTML = '<div class="w-8 h-8 rounded-full ' + e[3] + ' flex items-center justify-center font-label text-label-sm shrink-0"></div><div class="min-w-0"><p class="font-title text-title-sm text-light-on-surface truncate"></p><p class="font-body text-body-sm text-light-on-surface-variant truncate"></p></div>';
+          li.children[0].textContent = e[0];
+          li.children[1].children[0].textContent = e[1];
+          li.children[1].children[1].textContent = e[2];
+          engUl.appendChild(li);
+        });
+      }
+
+      document.getElementById('pm-table-body').addEventListener('click', function (e) {
+        var btn = e.target.closest('.inspect-btn');
+        if (btn) renderDetails(btn.getAttribute('data-inspect-id'));
+      });
+
+      var activeFilter = 'all';
+      var searchEl = document.getElementById('pm-search');
+      var filterBtns = document.querySelectorAll('.pm-filter-btn');
+
+      function applyTableFilters() {
+        var q = (searchEl.value || '').trim().toLowerCase();
+        var visible = 0;
+        document.querySelectorAll('.pm-row').forEach(function (row) {
+          var st = row.getAttribute('data-pm-status');
+          var txt = row.textContent.toLowerCase();
+          var ok = (activeFilter === 'all' || st === activeFilter) && (!q || txt.indexOf(q) !== -1);
+          if (ok) { row.removeAttribute('hidden'); visible++; }
+          else { row.setAttribute('hidden', ''); }
+        });
+        document.getElementById('table-count').textContent = 'Showing ' + visible + ' project' + (visible === 1 ? '' : 's');
+      }
+
+      searchEl.addEventListener('input', applyTableFilters);
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-pm-filter');
+          filterBtns.forEach(function (b) {
+            if (b === btn) {
+              b.classList.remove('bg-light-surface-container-low', 'text-light-on-surface-variant');
+              b.classList.add('bg-light-primary', 'text-light-on-primary');
+            } else {
+              b.classList.remove('bg-light-primary', 'text-light-on-primary');
+              b.classList.add('bg-light-surface-container-low', 'text-light-on-surface-variant');
+            }
+          });
+          applyTableFilters();
+        });
+      });
+
+      document.getElementById('toggle-filter-btn').addEventListener('click', function () {
+        var bar = document.getElementById('filter-bar');
+        if (bar.hasAttribute('hidden')) bar.removeAttribute('hidden');
+        else bar.setAttribute('hidden', '');
+      });
+
+      var modal = document.getElementById('new-project-modal');
+      document.getElementById('open-create-modal-btn').addEventListener('click', function () { modal.removeAttribute('hidden'); });
+      document.getElementById('close-modal-btn').addEventListener('click', function () { modal.setAttribute('hidden', ''); });
+      document.getElementById('cancel-modal-btn').addEventListener('click', function () { modal.setAttribute('hidden', ''); });
+
+      document.getElementById('create-project-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('new-name').value.trim();
+        var loc = document.getElementById('new-location').value;
+        var contractor = document.getElementById('new-contractor').value.trim();
+        var budget = parseFloat(document.getElementById('new-budget').value || '25').toFixed(1);
+        var eta = document.getElementById('new-eta').value.trim();
+        var eng = document.getElementById('new-engineer').value.trim();
+        var scope = document.getElementById('new-scope').value.trim() || 'Newly sanctioned capital infrastructure project.';
+        var idKey = 'NP' + Math.floor(10 + Math.random() * 89);
+        var code = 'PM-2026-' + idKey;
+
+        detailsData[idKey] = {
+          code: code, badge: 'Ongoing', badgeCls: 'bg-success-container text-on-success-container',
+          title: name, overview: scope, contractor: contractor,
+          disbursed: '$0.0M', budget: '$' + budget + 'M', budgetPct: '2%',
+          start: '22 Dec 2026', eta: eta, scheduleNote: 'Newly initialized; baseline telemetry active.', scheduleCls: 'text-success',
+          milestones: [['Site mobilization & survey', 'In Review', 'text-warning'], ['Foundation tender award', 'Scheduled', 'text-light-on-surface-variant']],
+          history: [['Project registered in ProjectMitra', '22 Dec']],
+          engineers: [[eng.slice(0, 2).toUpperCase(), eng, 'Lead Field Engineer', 'bg-light-primary text-light-on-primary']]
+        };
+
+        var tr = document.createElement('tr');
+        tr.setAttribute('data-pm-id', idKey);
+        tr.setAttribute('data-pm-status', 'ongoing');
+        tr.className = 'pm-row hover:bg-light-surface-container-low/70 transition-colors duration-state-change';
+        tr.innerHTML =
+          '<td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-primary whitespace-nowrap"></td>' +
+          '<td class="px-gutter-md py-3.5 font-title text-title-sm text-light-on-surface"></td>' +
+          '<td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface-variant"></td>' +
+          '<td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface"></td>' +
+          '<td class="px-gutter-md py-3.5 font-body text-body-md text-light-on-surface text-right tabular-nums"></td>' +
+          '<td class="px-gutter-md py-3.5"><div class="flex items-center gap-2"><div class="w-20 h-1.5 rounded-full bg-light-surface-container-high overflow-hidden"><div class="h-full bg-success rounded-full" style="width: 2%;"></div></div><span class="font-mono text-mono-sm text-light-on-surface tabular-nums">0.0%</span></div></td>' +
+          '<td class="px-gutter-md py-3.5"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm"><span class="w-1.5 h-1.5 rounded-full bg-success"></span> Ongoing</span></td>' +
+          '<td class="px-gutter-md py-3.5 font-mono text-mono-sm text-light-on-surface-variant tabular-nums"></td>' +
+          '<td class="px-gutter-md py-3.5 text-right"><button type="button" data-inspect-id="' + idKey + '" class="inspect-btn px-3 py-1 rounded text-light-secondary hover:bg-light-secondary-container/40 font-label text-label-md">Inspect</button></td>';
+        tr.children[0].textContent = code;
+        tr.children[1].textContent = name;
+        tr.children[2].textContent = loc;
+        tr.children[3].textContent = contractor;
+        tr.children[4].textContent = '$' + budget + 'M';
+        tr.children[7].textContent = eta;
+        document.getElementById('pm-table-body').prepend(tr);
+        document.getElementById('stat-total').textContent = '143';
+        applyTableFilters();
+        renderDetails(idKey);
+        modal.setAttribute('hidden', '');
+        e.target.reset();
+      });
+    })();
+  </script>
+
+
+</body></html>

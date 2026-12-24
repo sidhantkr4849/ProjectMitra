@@ -1,0 +1,837 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectMitra — Live Infrastructure Monitoring Map</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight-forest': '#142D29',
+        'deep-emerald': '#244B40',
+        'warm-ivory': '#F5F3ED',
+        'champagne-gold': '#C6A56B',
+        'on-champagne-gold': '#142D29',
+        'charcoal': '#202824',
+        'muted-grey': '#77817A',
+        'success': '#26845B',
+        'on-success': '#FFFFFF',
+        'success-container': '#D9F2E6',
+        'on-success-container': '#0E3B27',
+        'warning': '#D69A39',
+        'on-warning': '#202824',
+        'warning-container': '#FAECD4',
+        'on-warning-container': '#5C3D0A',
+        'light-primary': '#142D29',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#244B40',
+        'light-on-primary-container': '#E2F1EC',
+        'light-secondary': '#244B40',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#DCECE6',
+        'light-on-secondary-container': '#142D29',
+        'light-tertiary': '#755A28',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#F5E9D3',
+        'light-on-tertiary-container': '#412D00',
+        'light-error': '#C64D4D',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FADDDD',
+        'light-on-error-container': '#6E1818',
+        'light-background': '#F5F3ED',
+        'light-on-background': '#202824',
+        'light-surface': '#F5F3ED',
+        'light-surface-dim': '#E5E2D9',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFECE4',
+        'light-surface-container': '#E8E5DC',
+        'light-surface-container-high': '#DFDCD2',
+        'light-surface-container-highest': '#D6D3C8',
+        'light-on-surface': '#202824',
+        'light-surface-variant': '#E4E2DA',
+        'light-on-surface-variant': '#4B544E',
+        'light-outline': '#77817A',
+        'light-outline-variant': '#D4D1C7',
+        'light-inverse-surface': '#142D29',
+        'light-inverse-on-surface': '#F5F3ED',
+        'light-inverse-primary': '#C6A56B',
+        'light-shadow': '#142D29',
+        'light-scrim': '#142D29',
+        'dark-primary': '#A6CFC1',
+        'dark-on-primary': '#0D241F',
+        'dark-primary-container': '#244B40',
+        'dark-on-primary-container': '#E2F1EC',
+        'dark-secondary': '#8BB4A6',
+        'dark-on-secondary': '#0D241F',
+        'dark-secondary-container': '#1C3531',
+        'dark-on-secondary-container': '#CCE8E2',
+        'dark-tertiary': '#C6A56B',
+        'dark-on-tertiary': '#271900',
+        'dark-tertiary-container': '#5B4312',
+        'dark-on-tertiary-container': '#FFEED7',
+        'dark-error': '#FFB3AF',
+        'dark-on-error': '#670310',
+        'dark-error-container': '#871E23',
+        'dark-on-error-container': '#FFDAD8',
+        'dark-background': '#0E1A18',
+        'dark-on-background': '#EAE8E1',
+        'dark-surface': '#0E1A18',
+        'dark-surface-dim': '#0E1A18',
+        'dark-surface-bright': '#263834',
+        'dark-surface-container-lowest': '#091210',
+        'dark-surface-container-low': '#142D29',
+        'dark-surface-container': '#19332E',
+        'dark-surface-container-high': '#223E38',
+        'dark-surface-container-highest': '#2C4A43',
+        'dark-on-surface': '#EAE8E1',
+        'dark-surface-variant': '#334B47',
+        'dark-on-surface-variant': '#BFC9C1',
+        'dark-outline': '#77817A',
+        'dark-outline-variant': '#334B47',
+        'dark-inverse-surface': '#EAE8E1',
+        'dark-inverse-on-surface': '#142D29',
+        'dark-inverse-primary': '#244B40',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '14px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Sora"', 'sans-serif'],
+        'headline': ['"Sora"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'chart-transition': '380ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'chart-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.16, 1, 0.3, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'chart-transition': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .arch-grid {
+      background-image: linear-gradient(to right, rgba(20, 45, 41, 0.035) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(20, 45, 41, 0.035) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .forest-grid {
+      background-image: linear-gradient(to right, rgba(198, 165, 107, 0.07) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(198, 165, 107, 0.07) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    @keyframes beacon-ring {
+      0% { transform: scale(1); opacity: 0.75; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+    .beacon-pulse::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 2px solid currentColor;
+      animation: beacon-ring 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    .map-marker-btn { transition: transform 120ms ease-out, box-shadow 120ms ease-out; }
+    .map-marker-btn:hover { transform: translate(-50%, -50%) scale(1.16); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-[1024px] bg-light-surface text-light-on-surface font-body antialiased" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Navigation Rail (Shell Parity) -->
+    <aside class="w-full lg:w-60 shrink-0 lg:min-h-[1024px] bg-light-primary text-light-on-primary flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-light-primary-container" data-stitch-vh="lg:min-h-[1024px]===lg:min-h-screen">
+      <div class="p-gutter-md flex flex-col gap-gutter-lg">
+        <a href="../landing-page/ProjectMitraLanding.html" class="flex items-center gap-gutter-sm px-2 py-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne-gold">
+          <div class="w-8 h-8 rounded bg-light-primary-container border border-champagne-gold/40 flex items-center justify-center text-champagne-gold" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18"></path>
+              <path d="M5 21V7l7-4 7 4v14"></path>
+              <path d="M9 21v-6h6v6"></path>
+            </svg>
+          </div>
+          <div>
+            <span class="font-headline text-title-md text-light-on-primary block leading-none">ProjectMitra</span>
+            <span class="font-mono text-mono-sm text-champagne-gold block mt-1">GOV-OS v4.2</span>
+          </div>
+        </a>
+
+        <nav aria-label="Dashboard sections" class="flex lg:flex-col gap-1 overflow-x-auto">
+          <a href="../government-dashboard/GovernmentDashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg>
+            <span>Command Overview</span>
+          </a>
+          <a href="../gis-map/LiveMonitoringMap.html" aria-current="page" class="flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary-container text-light-on-primary border-l-2 border-champagne-gold font-label text-label-lg whitespace-nowrap">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-champagne-gold shrink-0" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" x2="9" y1="3" y2="18"></line><line x1="15" x2="15" y1="6" y2="21"></line></svg>
+            <span>GIS Corridor Map</span>
+          </a>
+          <a href="../project-management/ProjectManagement.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg>
+            <span>Project Management</span>
+          </a>
+          <a href="../ai-insights/AIInsights.html" class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <span class="flex items-center gap-2.5">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a4 4 0 0 0 8 0v-2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z"></path><path d="M9 12h6"></path></svg>
+              <span>AI Insights</span>
+            </span>
+            <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center justify-center min-w-6 h-5 px-1.5 rounded-full bg-champagne-gold text-on-champagne-gold font-mono text-label-sm tabular-nums">
+              <span data-design-text-token="label-sm">4</span>
+            </span>
+          </a>
+          <a href="../fund-management/FundManagement.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>
+            <span>Fund Management</span>
+          </a>
+          <a href="../contractor-dashboard/ContractorDashboard.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path></svg>
+            <span>Contractor Portal</span>
+          </a>
+          <a href="../field-engineer/FieldEngineerPanel.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            <span>Field Engineer</span>
+          </a>
+          <a href="../citizen-portal/CitizenPortal.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-primary-container hover:bg-light-primary-container/60 hover:text-light-on-primary font-label text-label-lg whitespace-nowrap transition-colors duration-state-change">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>
+            <span>Citizen Portal</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Officer Identity Block -->
+      <div class="hidden lg:flex items-center gap-gutter-sm p-gutter-md border-t border-light-primary-container">
+        <div class="w-9 h-9 rounded-full bg-champagne-gold border border-champagne-gold flex items-center justify-center font-label text-label-md text-on-champagne-gold">AM</div>
+        <div class="min-w-0">
+          <p class="font-title text-title-sm text-light-on-primary truncate">Arjun Mehta</p>
+          <p class="font-body text-body-sm text-light-on-primary-container truncate">Chief Program Officer</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main GIS Workspace -->
+    <div class="flex-1 flex flex-col min-w-0 arch-grid">
+      <!-- Top Command Bar (Shell Parity) -->
+      <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg py-3.5 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <h1 class="font-headline text-title-lg text-light-primary">Live Infrastructure Monitoring Map</h1>
+          <div class="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Live telemetry active" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">Synced 22 Dec 2026</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <label for="zone-filter" class="sr-only">Filter by zone</label>
+          <select id="zone-filter" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md py-2 pl-3 pr-8 focus:border-light-secondary focus:ring-light-secondary">
+            <option value="all">All Zones (142)</option>
+            <option value="Northern Zone">Northern Corridor (48)</option>
+            <option value="Metro District">Metro District (36)</option>
+            <option value="Coastal Belt">Coastal &amp; Water (58)</option>
+          </select>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-3.5 sm:px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md sm:text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary transition-colors duration-state-change ease-state-change">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" x2="12" y1="15" y2="3"></line></svg>
+            <span data-design-text-token="label-lg">Export audit log</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="gis-workspace" class="p-gutter-lg flex flex-col gap-gutter-lg max-w-[1440px]">
+        <!-- Unified Midnight Forest GIS Status Band -->
+        <section aria-label="Project status statistics" class="rounded-md bg-light-primary text-light-on-primary forest-grid border border-light-primary-container shadow-md overflow-hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-light-primary-container">
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">Total Projects</span>
+              <p class="font-headline text-display-md text-light-on-primary tabular-nums">142</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">Active across 14 districts</p>
+            </div>
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">On Track</span>
+              <p class="font-headline text-display-md text-success-container tabular-nums">118</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">83.1% meeting SLA milestones</p>
+            </div>
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">At Risk</span>
+              <p class="font-headline text-display-md text-warning-container tabular-nums">19</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">13.4% showing schedule drift</p>
+            </div>
+            <div class="p-gutter-lg flex flex-col justify-between gap-2">
+              <span class="font-mono text-mono-sm text-champagne-gold uppercase">Delayed</span>
+              <p class="font-headline text-display-md text-light-error-container tabular-nums">5</p>
+              <p class="font-body text-body-sm text-light-on-primary-container tabular-nums">3.5% critical intervention</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Search & Location Filter Bar -->
+        <section aria-label="Map search and filters" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm flex-1 min-w-[260px]">
+            <div class="relative flex-1 min-w-[220px] max-w-md">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-light-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <label for="project-search" class="sr-only">Search projects</label>
+              <input id="project-search" type="search" placeholder="Search project ID, corridor, or contractor..." class="w-full pl-9 pr-3 py-2 rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-secondary focus:ring-light-secondary">
+            </div>
+
+            <label for="location-filter" class="sr-only">Location filter</label>
+            <select id="location-filter" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-label text-label-md py-2 pl-3 pr-8 focus:border-light-secondary focus:ring-light-secondary">
+              <option value="all">All Locations</option>
+              <option value="Northern Zone">Northern Zone</option>
+              <option value="Metro District">Metro District</option>
+              <option value="Western Corridor">Western Corridor</option>
+              <option value="Coastal Belt">Coastal Belt</option>
+            </select>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter markers by status">
+            <button type="button" data-status-filter="all" class="status-filter-btn px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">All Markers</button>
+            <button type="button" data-status-filter="on-track" class="status-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">
+              <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span> On Track
+            </button>
+            <button type="button" data-status-filter="at-risk" class="status-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">
+              <span class="w-2 h-2 rounded-full bg-warning" aria-hidden="true"></span> At Risk
+            </button>
+            <button type="button" data-status-filter="delayed" class="status-filter-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">
+              <span class="w-2 h-2 rounded-full bg-light-error" aria-hidden="true"></span> Delayed
+            </button>
+          </div>
+        </section>
+
+        <!-- Main GIS Map + Right-Side Project Information Panel -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Large Interactive Geographical Map (8 cols) -->
+          <div class="xl:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm flex flex-col overflow-hidden min-h-[560px]">
+            <div class="relative flex-1 bg-light-surface-container-low overflow-hidden">
+              <!-- Vector Map Layer (Default) -->
+              <svg id="map-layer-vector" viewBox="0 0 880 560" class="w-full h-full object-cover transition-opacity duration-surface-enter" role="img" aria-label="Geographical infrastructure map">
+                <rect width="880" height="560" fill="#F5F3ED"></rect>
+                <!-- Urban / District Blocks -->
+                <path d="M 40 40 L 240 40 L 220 180 L 40 160 Z" fill="#EFECE4"></path>
+                <path d="M 280 50 L 540 35 L 510 210 L 260 190 Z" fill="#EFECE4"></path>
+                <path d="M 580 45 L 830 60 L 810 240 L 560 220 Z" fill="#EFECE4"></path>
+                <path d="M 80 330 L 340 310 L 310 510 L 60 490 Z" fill="#EFECE4"></path>
+                <!-- Architectural Coordinate Grid -->
+                <g stroke="#D4D1C7" stroke-width="1">
+                  <line x1="0" y1="112" x2="880" y2="112"></line>
+                  <line x1="0" y1="224" x2="880" y2="224"></line>
+                  <line x1="0" y1="336" x2="880" y2="336"></line>
+                  <line x1="0" y1="448" x2="880" y2="448"></line>
+                  <line x1="176" y1="0" x2="176" y2="560"></line>
+                  <line x1="352" y1="0" x2="352" y2="560"></line>
+                  <line x1="528" y1="0" x2="528" y2="560"></line>
+                  <line x1="704" y1="0" x2="704" y2="560"></line>
+                </g>
+                <!-- Major River & Coastal Delta -->
+                <path d="M 0 385 C 180 350, 320 420, 500 340 C 660 270, 760 300, 880 230" fill="none" stroke="#DCECE6" stroke-width="34" stroke-linecap="round"></path>
+                <!-- Arterial Highway & Rail Corridors -->
+                <path d="M 70 90 L 270 190 L 550 155 L 770 270" fill="none" stroke="#142D29" stroke-width="3.5" stroke-opacity="0.45"></path>
+                <path d="M 140 460 L 270 190 L 420 355 L 690 420" fill="none" stroke="#244B40" stroke-width="2.5" stroke-dasharray="7 5" stroke-opacity="0.6"></path>
+                <!-- Region Labels -->
+                <text x="72" y="74" font-size="11" font-weight="600" fill="#77817A" font-family="IBM Plex Mono, monospace">NORTHERN ZONE</text>
+                <text x="588" y="82" font-size="11" font-weight="600" fill="#77817A" font-family="IBM Plex Mono, monospace">METRO DISTRICT</text>
+                <text x="108" y="485" font-size="11" font-weight="600" fill="#77817A" font-family="IBM Plex Mono, monospace">WESTERN CORRIDOR</text>
+                <text x="690" y="495" font-size="11" font-weight="600" fill="#77817A" font-family="IBM Plex Mono, monospace">COASTAL BELT</text>
+              </svg>
+
+              <!-- Satellite Terrain Layer (Toggled) -->
+              <svg id="map-layer-satellite" hidden viewBox="0 0 880 560" class="w-full h-full object-cover transition-opacity duration-surface-enter" role="img" aria-label="Satellite imagery infrastructure map">
+                <rect width="880" height="560" fill="#142D29"></rect>
+                <!-- Topographic Contours & Parcel Polygons -->
+                <path d="M 30 30 L 250 30 L 230 190 L 30 170 Z" fill="#244B40"></path>
+                <path d="M 275 45 L 550 30 L 520 215 L 255 195 Z" fill="#244B40"></path>
+                <path d="M 575 40 L 840 55 L 820 250 L 555 225 Z" fill="#244B40"></path>
+                <path d="M 75 325 L 345 305 L 315 515 L 55 495 Z" fill="#244B40"></path>
+                <g stroke="#4B544E" stroke-width="1" stroke-opacity="0.55">
+                  <line x1="0" y1="112" x2="880" y2="112"></line>
+                  <line x1="0" y1="224" x2="880" y2="224"></line>
+                  <line x1="0" y1="336" x2="880" y2="336"></line>
+                  <line x1="0" y1="448" x2="880" y2="448"></line>
+                  <line x1="176" y1="0" x2="176" y2="560"></line>
+                  <line x1="352" y1="0" x2="352" y2="560"></line>
+                  <line x1="528" y1="0" x2="528" y2="560"></line>
+                  <line x1="704" y1="0" x2="704" y2="560"></line>
+                </g>
+                <path d="M 0 385 C 180 350, 320 420, 500 340 C 660 270, 760 300, 880 230" fill="none" stroke="#0E201D" stroke-width="38" stroke-linecap="round"></path>
+                <path d="M 70 90 L 270 190 L 550 155 L 770 270" fill="none" stroke="#C6A56B" stroke-width="3" stroke-opacity="0.65"></path>
+                <path d="M 140 460 L 270 190 L 420 355 L 690 420" fill="none" stroke="#DCECE6" stroke-width="2.5" stroke-dasharray="7 5" stroke-opacity="0.7"></path>
+                <text x="72" y="74" font-size="11" font-weight="600" fill="#C6A56B" font-family="IBM Plex Mono, monospace">NORTHERN ZONE</text>
+                <text x="588" y="82" font-size="11" font-weight="600" fill="#C6A56B" font-family="IBM Plex Mono, monospace">METRO DISTRICT</text>
+                <text x="108" y="485" font-size="11" font-weight="600" fill="#C6A56B" font-family="IBM Plex Mono, monospace">WESTERN CORRIDOR</text>
+                <text x="690" y="495" font-size="11" font-weight="600" fill="#C6A56B" font-family="IBM Plex Mono, monospace">COASTAL BELT</text>
+              </svg>
+
+              <!-- Top-Left Glass Map / Satellite Toggle -->
+              <div class="absolute top-4 left-4 z-10 inline-flex items-center p-1 rounded bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant shadow-sm" role="group" aria-label="Map layer toggle">
+                <button type="button" id="btn-layer-map" class="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">Map</button>
+                <button type="button" id="btn-layer-satellite" class="px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change">Satellite</button>
+              </div>
+
+              <!-- Top-Right Glass Zoom HUD -->
+              <div class="absolute top-4 right-4 z-10 flex flex-col gap-1 bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant rounded p-1 shadow-sm">
+                <button type="button" aria-label="Zoom in" class="w-8 h-8 rounded flex items-center justify-center text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
+                </button>
+                <button type="button" aria-label="Zoom out" class="w-8 h-8 rounded flex items-center justify-center text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path></svg>
+                </button>
+                <button type="button" aria-label="Recenter map" class="w-8 h-8 rounded flex items-center justify-center text-light-primary hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3"></path><path d="M12 19v3"></path><path d="M2 12h3"></path><path d="M19 12h3"></path></svg>
+                </button>
+              </div>
+
+              <!-- Interactive Infrastructure Markers -->
+              <button type="button" data-project-id="NH44" data-status="on-track" data-region="Northern Zone" style="top: 34%; left: 31%;" class="map-marker-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-success text-on-success border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary" aria-label="NH-44 Elevated Viaduct (On Track)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+
+              <button type="button" data-project-id="ML03" data-status="on-track" data-region="Metro District" style="top: 28%; left: 63%;" class="map-marker-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-success text-on-success border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary" aria-label="Metro Line 3 Depot (On Track)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+
+              <button type="button" data-project-id="WB12" data-status="at-risk" data-region="Western Corridor" style="top: 63%; left: 48%;" class="map-marker-btn absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-warning text-on-warning border-2 border-light-surface-container-lowest ring-4 ring-warning-container/80 shadow-md flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary" aria-label="Western Bypass Tunnel (At Risk)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="14"></line><line x1="12" x2="12.01" y1="19" y2="19"></line></svg>
+              </button>
+
+              <button type="button" data-project-id="CF08" data-status="delayed" data-region="Coastal Belt" style="top: 75%; left: 78%;" class="map-marker-btn absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-light-error text-light-on-error border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary" aria-label="Coastal Flood Barrier (Delayed)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>
+              </button>
+
+              <button type="button" data-project-id="SG19" data-status="on-track" data-region="Northern Zone" style="top: 22%; left: 18%;" class="map-marker-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-success text-on-success border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary" aria-label="Smart Grid Substation 19 (On Track)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </button>
+
+              <button type="button" data-project-id="WT05" data-status="at-risk" data-region="Metro District" style="top: 48%; left: 86%;" class="map-marker-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-warning text-on-warning border-2 border-light-surface-container-lowest shadow-md flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-secondary" aria-label="Eastern Water Treatment Plant (At Risk)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" x2="12" y1="5" y2="14"></line><line x1="12" x2="12.01" y1="19" y2="19"></line></svg>
+              </button>
+
+              <!-- Marker Selection Popup Card -->
+              <div id="marker-popup" style="top: 38%; left: 48%;" class="z-20 absolute -translate-x-1/2 w-72 bg-light-surface-container-lowest/95 backdrop-blur-md border border-light-outline-variant rounded-md p-gutter-md shadow-xl">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span id="popup-code" class="font-mono text-mono-sm text-light-secondary">PM-2026-WB12</span>
+                    <h3 id="popup-title" class="font-title text-title-sm text-light-primary mt-0.5">Western Bypass Tunnel</h3>
+                  </div>
+                  <button type="button" id="close-popup-btn" aria-label="Close project popup" class="w-6 h-6 rounded flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                  </button>
+                </div>
+                <div class="mt-2.5 flex items-center justify-between gap-2">
+                  <span id="popup-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">At Risk</span>
+                  <span id="popup-progress-text" class="font-mono text-mono-sm text-light-on-surface tabular-nums">53.8% complete</span>
+                </div>
+                <div class="mt-1.5 w-full h-1.5 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div id="popup-progress-bar" class="h-full bg-warning rounded-full" style="width: 53.8%;"></div>
+                </div>
+                <p id="popup-meta" class="font-body text-body-sm text-light-on-surface-variant mt-2">Trident Engineering · $64.5M disbursed</p>
+              </div>
+
+              <!-- Bottom-Left Legend -->
+              <div class="absolute bottom-4 left-4 z-10 bg-light-surface-container-lowest/90 backdrop-blur-md border border-light-outline-variant rounded px-3 py-2 flex flex-wrap items-center gap-gutter-md shadow-sm">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-success"></span> On Track</span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span> At Risk</span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface"><span class="w-2.5 h-2.5 rounded-full bg-light-error"></span> Delayed</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right-Side Project Information Panel (4 cols) -->
+          <aside aria-label="Selected project details" class="xl:col-span-4 bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm flex flex-col justify-between p-gutter-lg gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-start justify-between gap-2 pb-gutter-sm border-b border-light-outline-variant/70">
+                <div>
+                  <span id="panel-code" class="font-mono text-mono-sm text-light-secondary">PM-2026-WB12</span>
+                  <h2 id="panel-title" class="font-headline text-headline-md text-light-primary mt-0.5">Western Bypass Tunnel</h2>
+                  <p id="panel-location" class="font-body text-body-sm text-light-on-surface-variant mt-0.5">Western Corridor · Trident Engineering</p>
+                </div>
+                <span id="panel-badge" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">At Risk</span>
+              </div>
+
+              <!-- Progress Telemetry -->
+              <div class="bg-light-surface-container-low border border-light-outline-variant/70 rounded p-gutter-md flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-md text-light-on-surface-variant">Physical Completion</span>
+                  <span id="panel-progress-pct" class="font-headline text-title-lg text-light-primary tabular-nums">53.8%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-container-high overflow-hidden">
+                  <div id="panel-progress-bar" class="h-full bg-warning rounded-full" style="width: 53.8%;"></div>
+                </div>
+                <div class="grid grid-cols-2 gap-gutter-sm pt-2 mt-1 border-t border-light-outline-variant/60">
+                  <div>
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">Disbursed / Cap</span>
+                    <span id="panel-budget" class="font-mono text-mono-md text-light-on-surface tabular-nums">$64.5M / $118M</span>
+                  </div>
+                  <div>
+                    <span class="font-label text-label-sm text-light-on-surface-variant block">Est. Completion</span>
+                    <span id="panel-eta" class="font-mono text-mono-md text-light-on-surface tabular-nums">14 Nov 2027</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- AI Risk Note -->
+              <div class="rounded border border-light-outline-variant p-gutter-md bg-light-surface">
+                <div class="flex items-center gap-2 mb-1">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="text-light-secondary shrink-0" aria-hidden="true"><path d="M12 2a4 4 0 0 0-4 4v2H6a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2v2a4 4 0 0 0 8 0v-2h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4Z"></path><path d="M9 12h6"></path></svg>
+                  <span class="font-label text-label-md text-light-primary">AI Telemetry Summary</span>
+                </div>
+                <p id="panel-ai-note" class="font-body text-body-sm text-light-on-surface-variant">
+                  Monsoon groundwater ingress projected to slow TBM advance by 12 days. Drainage pump deployment recommended before next tranche.
+                </p>
+              </div>
+
+              <!-- Verified Milestones -->
+              <div>
+                <span class="font-label text-label-md text-light-primary block mb-2">Recent Milestones</span>
+                <ul id="panel-milestones" class="flex flex-col gap-2">
+                  <li class="flex items-center justify-between text-body-sm py-1.5 border-b border-light-outline-variant/50">
+                    <span class="text-light-on-surface">Portal excavation &amp; shoring</span>
+                    <span class="font-mono text-mono-sm text-success">Verified</span>
+                  </li>
+                  <li class="flex items-center justify-between text-body-sm py-1.5 border-b border-light-outline-variant/50">
+                    <span class="text-light-on-surface">TBM Segment Ring #140</span>
+                    <span class="font-mono text-mono-sm text-on-warning-container">In Review</span>
+                  </li>
+                  <li class="flex items-center justify-between text-body-sm py-1.5">
+                    <span class="text-light-on-surface">Ventilation shaft lining</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant">Scheduled</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Panel Actions -->
+            <div class="pt-gutter-sm border-t border-light-outline-variant/70 flex items-center gap-gutter-sm">
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-md hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Field Logs</span>
+              </button>
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Inspect Corridor</span>
+              </button>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var projects = {
+        NH44: {
+          code: 'PM-2026-NH44',
+          title: 'NH-44 Elevated Viaduct',
+          location: 'Northern Zone · Apex InfraBuild Ltd.',
+          statusLabel: 'On Track',
+          badgeCls: 'bg-success-container text-on-success-container',
+          barCls: 'bg-success',
+          pct: '84.6%',
+          budget: '$48.2M / $56M',
+          eta: '18 Mar 2027',
+          meta: 'Apex InfraBuild Ltd. · $48.2M disbursed',
+          aiNote: 'Pier 14 concrete pour geo-verified on 22 Dec. Material burn rate aligns 99.2% with BOQ schedule.',
+          pos: { top: '12%', left: '31%' },
+          milestones: [
+            ['Pier 14 structural concrete', 'Verified', 'text-success'],
+            ['Precast girder launch (Span 9)', 'Verified', 'text-success'],
+            ['Deck waterproofing & asphalt', 'Scheduled', 'text-light-on-surface-variant']
+          ]
+        },
+        ML03: {
+          code: 'PM-2026-ML03',
+          title: 'Metro Line 3 Depot',
+          location: 'Metro District · Meridian Civil Corp',
+          statusLabel: 'On Track',
+          badgeCls: 'bg-success-container text-on-success-container',
+          barCls: 'bg-success',
+          pct: '71.2%',
+          budget: '$112.0M / $158M',
+          eta: '04 Aug 2027',
+          meta: 'Meridian Civil Corp · $112.0M disbursed',
+          aiNote: 'Drone orthomosaic confirms 99.1% structural compliance across stabling bays 1 through 8.',
+          pos: { top: '32%', left: '63%' },
+          milestones: [
+            ['Stabling yard track laying', 'Verified', 'text-success'],
+            ['25kV OHE mast erection', 'Verified', 'text-success'],
+            ['Signaling relay room fit-out', 'In Review', 'text-warning']
+          ]
+        },
+        WB12: {
+          code: 'PM-2026-WB12',
+          title: 'Western Bypass Tunnel',
+          location: 'Western Corridor · Trident Engineering',
+          statusLabel: 'At Risk',
+          badgeCls: 'bg-warning-container text-on-warning-container',
+          barCls: 'bg-warning',
+          pct: '53.8%',
+          budget: '$64.5M / $118M',
+          eta: '14 Nov 2027',
+          meta: 'Trident Engineering · $64.5M disbursed',
+          aiNote: 'Monsoon groundwater ingress projected to slow TBM advance by 12 days. Drainage pump deployment recommended before next tranche.',
+          pos: { top: '38%', left: '48%' },
+          milestones: [
+            ['Portal excavation & shoring', 'Verified', 'text-success'],
+            ['TBM Segment Ring #140', 'In Review', 'text-warning'],
+            ['Ventilation shaft lining', 'Scheduled', 'text-light-on-surface-variant']
+          ]
+        },
+        CF08: {
+          code: 'PM-2026-CF08',
+          title: 'Coastal Flood Barrier',
+          location: 'Coastal Belt · HarborWorks Consortium',
+          statusLabel: 'Delayed',
+          badgeCls: 'bg-light-error-container text-light-on-error-container',
+          barCls: 'bg-light-error',
+          pct: '39.4%',
+          budget: '$31.8M / $68M',
+          eta: '29 Jan 2028',
+          meta: 'HarborWorks Consortium · $31.8M disbursed',
+          aiNote: 'Marine piling delayed 26 days due to tidal surge and +8.4% steel sheet pile cost variance flagged for audit.',
+          pos: { top: '48%', left: '72%' },
+          milestones: [
+            ['Cofferdam sheet piling', 'Delayed', 'text-light-error'],
+            ['Sluice gate fabrication', 'In Review', 'text-warning'],
+            ['Seaward armor rock placement', 'Scheduled', 'text-light-on-surface-variant']
+          ]
+        },
+        SG19: {
+          code: 'PM-2026-SG19',
+          title: 'Smart Grid Substation 19',
+          location: 'Northern Zone · VoltGrid Systems',
+          statusLabel: 'On Track',
+          badgeCls: 'bg-success-container text-on-success-container',
+          barCls: 'bg-success',
+          pct: '91.0%',
+          budget: '$22.4M / $24.5M',
+          eta: '12 Feb 2027',
+          meta: 'VoltGrid Systems · $22.4M disbursed',
+          aiNote: 'GIS transformer bay testing passed thermal inspection. Commissioning scheduled ahead of Q1 peak load.',
+          pos: { top: '26%', left: '24%' },
+          milestones: [
+            ['220kV GIS switchgear install', 'Verified', 'text-success'],
+            ['SCADA telemetry commissioning', 'Verified', 'text-success'],
+            ['Grid synchronization test', 'Scheduled', 'text-light-on-surface-variant']
+          ]
+        },
+        WT05: {
+          code: 'PM-2026-WT05',
+          title: 'Eastern Water Treatment Plant',
+          location: 'Metro District · AquaPure Civil',
+          statusLabel: 'At Risk',
+          badgeCls: 'bg-warning-container text-on-warning-container',
+          barCls: 'bg-warning',
+          pct: '61.5%',
+          budget: '$38.0M / $62M',
+          eta: '09 Sep 2027',
+          meta: 'AquaPure Civil · $38.0M disbursed',
+          aiNote: 'Clarifier valve delivery delayed 9 days at port customs; AI projects minimal downstream impact if air-freighted.',
+          pos: { top: '23%', left: '74%' },
+          milestones: [
+            ['Clarifier basin civil works', 'Verified', 'text-success'],
+            ['Ultrafiltration membrane rack', 'In Review', 'text-warning'],
+            ['Trunk main pressure test', 'Scheduled', 'text-light-on-surface-variant']
+          ]
+        }
+      };
+
+      var popup = document.getElementById('marker-popup');
+      var markers = document.querySelectorAll('.map-marker-btn');
+
+      function selectProject(id) {
+        var p = projects[id];
+        if (!p) return;
+
+        markers.forEach(function (m) {
+          if (m.getAttribute('data-project-id') === id) {
+            m.classList.add('ring-4', 'ring-light-secondary-container');
+          } else {
+            m.classList.remove('ring-4', 'ring-light-secondary-container', 'ring-warning-container/80');
+          }
+        });
+
+        popup.style.top = p.pos.top;
+        popup.style.left = p.pos.left;
+        popup.removeAttribute('hidden');
+        document.getElementById('popup-code').textContent = p.code;
+        document.getElementById('popup-title').textContent = p.title;
+        var pBadge = document.getElementById('popup-badge');
+        pBadge.textContent = p.statusLabel;
+        pBadge.className = 'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full font-label text-label-sm ' + p.badgeCls;
+        document.getElementById('popup-progress-text').textContent = p.pct + ' complete';
+        var pBar = document.getElementById('popup-progress-bar');
+        pBar.style.width = p.pct;
+        pBar.className = 'h-full rounded-full ' + p.barCls;
+        document.getElementById('popup-meta').textContent = p.meta;
+
+        document.getElementById('panel-code').textContent = p.code;
+        document.getElementById('panel-title').textContent = p.title;
+        document.getElementById('panel-location').textContent = p.location;
+        var panelBadge = document.getElementById('panel-badge');
+        panelBadge.textContent = p.statusLabel;
+        panelBadge.className = 'shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label text-label-sm ' + p.badgeCls;
+        document.getElementById('panel-progress-pct').textContent = p.pct;
+        var panelBar = document.getElementById('panel-progress-bar');
+        panelBar.style.width = p.pct;
+        panelBar.className = 'h-full rounded-full ' + p.barCls;
+        document.getElementById('panel-budget').textContent = p.budget;
+        document.getElementById('panel-eta').textContent = p.eta;
+        document.getElementById('panel-ai-note').textContent = p.aiNote;
+
+        var list = document.getElementById('panel-milestones');
+        list.innerHTML = '';
+        p.milestones.forEach(function (ms, idx) {
+          var li = document.createElement('li');
+          li.className = 'flex items-center justify-between text-body-sm py-1.5' + (idx < p.milestones.length - 1 ? ' border-b border-light-outline-variant/50' : '');
+          var leftSpan = document.createElement('span');
+          leftSpan.className = 'text-light-on-surface';
+          leftSpan.textContent = ms[0];
+          var rightSpan = document.createElement('span');
+          rightSpan.className = 'font-mono text-mono-sm ' + ms[2];
+          rightSpan.textContent = ms[1];
+          li.appendChild(leftSpan);
+          li.appendChild(rightSpan);
+          list.appendChild(li);
+        });
+      }
+
+      markers.forEach(function (m) {
+        m.addEventListener('click', function () {
+          selectProject(m.getAttribute('data-project-id'));
+        });
+      });
+
+      document.getElementById('close-popup-btn').addEventListener('click', function () {
+        popup.setAttribute('hidden', '');
+      });
+
+      // Map vs Satellite Toggle
+      var btnMap = document.getElementById('btn-layer-map');
+      var btnSat = document.getElementById('btn-layer-satellite');
+      var layerVec = document.getElementById('map-layer-vector');
+      var layerSat = document.getElementById('map-layer-satellite');
+
+      btnMap.addEventListener('click', function () {
+        layerVec.removeAttribute('hidden');
+        layerSat.setAttribute('hidden', '');
+        btnMap.className = 'px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+        btnSat.className = 'px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change';
+      });
+
+      btnSat.addEventListener('click', function () {
+        layerSat.removeAttribute('hidden');
+        layerVec.setAttribute('hidden', '');
+        btnSat.className = 'px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change';
+        btnMap.className = 'px-3 py-1.5 rounded text-light-on-surface-variant hover:text-light-primary font-label text-label-md transition-colors duration-state-change';
+      });
+
+      // Search + Location + Status Filtering
+      var activeStatus = 'all';
+      var searchInput = document.getElementById('project-search');
+      var locationSelect = document.getElementById('location-filter');
+      var statusBtns = document.querySelectorAll('.status-filter-btn');
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var loc = locationSelect.value;
+        markers.forEach(function (m) {
+          var id = m.getAttribute('data-project-id');
+          var st = m.getAttribute('data-status');
+          var reg = m.getAttribute('data-region');
+          var p = projects[id];
+          var hay = (p.code + ' ' + p.title + ' ' + p.location).toLowerCase();
+          var matchQ = !q || hay.indexOf(q) !== -1;
+          var matchLoc = loc === 'all' || reg === loc;
+          var matchStatus = activeStatus === 'all' || st === activeStatus;
+          if (matchQ && matchLoc && matchStatus) {
+            m.removeAttribute('hidden');
+          } else {
+            m.setAttribute('hidden', '');
+          }
+        });
+      }
+
+      searchInput.addEventListener('input', applyFilters);
+      locationSelect.addEventListener('change', applyFilters);
+      statusBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeStatus = btn.getAttribute('data-status-filter');
+          statusBtns.forEach(function (b) {
+            if (b === btn) {
+              b.classList.remove('bg-light-surface-container-low', 'text-light-on-surface-variant');
+              b.classList.add('bg-light-primary', 'text-light-on-primary');
+            } else {
+              b.classList.remove('bg-light-primary', 'text-light-on-primary');
+              b.classList.add('bg-light-surface-container-low', 'text-light-on-surface-variant');
+            }
+          });
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
