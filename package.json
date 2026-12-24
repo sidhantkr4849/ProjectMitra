@@ -15,6 +15,7 @@
                     "test":  "npm run test --workspace backend \u0026\u0026 npm run test --workspace frontend",
                     "seed":  "npm --workspace backend run seed",
                     "migrate":  "npm --workspace backend run migrate",
+                    "user:create":  "npm --workspace backend run user:create",
                     "preview":  "npm --workspace frontend run preview",
                     "test:e2e":  "playwright test"
                 },
@@ -23,7 +24,7 @@
                             "@playwright/test":  "^1.59.0"
                         },
     "engines":  {
-                    "node":  "\u003e=24.0.0",
+                    "node":  "24.x",
                     "npm":  "\u003e=10.0.0"
                 }
 }

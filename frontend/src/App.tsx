@@ -13,8 +13,8 @@ import { LiveEvidenceCapture } from './components/LiveEvidenceCapture';
 import { CameraAnalysisPage, ConstructionEvidencePage, DashboardOverviewPage, GovernmentPhotoCapturePage, GovernmentReportsPage, GroundedAssistantPage, HelpSupportPage, NotFoundPage, ProgressReportsPage, ProjectAnalyticsPage, PublicEvidenceGalleryPage } from './components/FeaturePages';
 import { useAuth } from './auth';
 import type { Dashboard, DelayReason, DevelopmentRole, Milestone, Notification, Project, Role, User } from './types';
-import { openDB } from 'idb';
 import { io } from 'socket.io-client';
+import { assignLegacyOfflineDataToUser, fieldDb, projectCacheKey, referencePhotoCacheKey, reportsForUser, unassignedLegacyReports, type OfflineReport } from './offlineQueue';
 import { dateFmt, money, shortMoney } from './utils/format';
 import { csvRow } from './utils/csv';
 import { syncDisplayLabel, toSyncDisplayState } from './utils/syncStatus';
@@ -203,14 +203,14 @@ function SyncBadge({status}:{status?:string}) {
  return <span className={'sync-state sync-state-'+state.toLowerCase()}><i/>{syncDisplayLabel(status)}</span>;
 }
 
-interface OfflineReport { clientSubmissionId:string; projectId:string; reportingDate:string; description:string; progressPercentage:number; completedWork:string; pendingWork:string; latitude:number; longitude:number; accuracy:number; locationVerificationStatus:string; photo?:Blob; photoName?:string; mediaIds?:string[]; syncState?:'SAVED_LOCALLY'|'SYNCING'|'SYNCED'|'NEEDS_ATTENTION'; attempts:number; lastError?:string }
-async function fieldDb(){return openDB('projectmitra-field',2,{upgrade(db,oldVersion){if(!db.objectStoreNames.contains('projects'))db.createObjectStore('projects');if(!db.objectStoreNames.contains('reports'))db.createObjectStore('reports',{keyPath:'clientSubmissionId'});if(oldVersion<2&&!db.objectStoreNames.contains('referencePhotos'))db.createObjectStore('referencePhotos');}})}
 function EngineerDashboard({focusCapture=false}:{focusCapture?:boolean}) {
+  const { user } = useAuth();
   useFeatureAnchor(focusCapture?'engineer-field-report-section':undefined);
-  const q=useQuery({queryKey:['engineer-projects'],queryFn:async()=>{try{const x=await api.projects('?limit=100');const db=await fieldDb();await db.put('projects',x.items,'assigned');return x.items}catch(e){const db=await fieldDb();const cached=await db.get('projects','assigned');if(cached)return cached;throw e}}});
+  const q=useQuery({queryKey:['engineer-projects',user?._id],queryFn:async()=>{if(!user?._id)throw new Error('Sign in as a field engineer to open assigned sites.');const cacheKey=projectCacheKey(user._id);try{const x=await api.projects('?limit=100');const db=await fieldDb();await db.put('projects',x.items,cacheKey);return x.items}catch(e){const db=await fieldDb();const cached=await db.get('projects',cacheKey);if(cached)return cached;throw e}}});
   const inspections=useQuery({queryKey:['inspections'],queryFn:api.inspections});
   const [projectId,setProject]=useState('');const [desc,setDesc]=useState('');const [pct,setPct]=useState('');const [completed,setCompleted]=useState('');const [pending,setPending]=useState('');const [accuracy,setAccuracy]=useState<number|null>(null);const [position,setPosition]=useState<{latitude:number;longitude:number}|null>(null);const [verification,setVerification]=useState('Not captured');const [locationStatus,setLocationStatus]=useState('PENDING_REVIEW');const [photo,setPhoto]=useState<File|null>(null);const [referencePhotoUrl,setReferencePhotoUrl]=useState<string>();const [queue,setQueue]=useState<OfflineReport[]>([]);const [message,setMessage]=useState('');const syncingIds=useRef(new Set<string>());
   const projects:Project[]=q.data||[];
+  const [unassignedCount,setUnassignedCount]=useState(0);
   useEffect(()=>{if(!focusCapture)return;requestAnimationFrame(()=>document.getElementById('engineer-field-report-section')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}))},[focusCapture]);
   useEffect(()=>{if(projects.length&&!projectId)setProject(projects[0]._id)},[projects,projectId]);
   useEffect(()=>{
@@ -218,21 +218,23 @@ function EngineerDashboard({focusCapture=false}:{focusCapture?:boolean}) {
     if(!projectId)return;
     void (async()=>{
       const db=await fieldDb();
-      const cached=await db.get('referencePhotos',projectId) as {blob?:Blob}|undefined;
+      if(!user?._id)return;
+      const cacheKey=referencePhotoCacheKey(user._id,projectId);
+      const cached=await db.get('referencePhotos',cacheKey) as {blob?:Blob}|undefined;
       if(active&&cached?.blob){const url=URL.createObjectURL(cached.blob);urls.push(url);setReferencePhotoUrl(url)}
       if(!navigator.onLine)return;
       try{
         const details=await request<{latestVerifiedPhoto?:{url:string;originalName:string;capturedAt:string}}>('/projects/'+projectId);
         const reference=details.latestVerifiedPhoto;if(!reference)return;
         const response=await fetch(reference.url,{credentials:'include'});if(!response.ok)return;
-        const blob=await response.blob();await db.put('referencePhotos',{blob,originalName:reference.originalName,capturedAt:reference.capturedAt,cachedAt:new Date().toISOString()},projectId);
+        const blob=await response.blob();await db.put('referencePhotos',{blob,originalName:reference.originalName,capturedAt:reference.capturedAt,cachedAt:new Date().toISOString()},cacheKey);
         if(active){const url=URL.createObjectURL(blob);urls.push(url);setReferencePhotoUrl(url)}
       }catch{}
     })();
     return()=>{active=false;urls.forEach(url=>URL.revokeObjectURL(url))};
-  },[projectId]);
-  async function refreshQueue(){const db=await fieldDb();setQueue(await db.getAll('reports'))}
-  useEffect(()=>{void refreshQueue();const f=()=>{void syncPending()};window.addEventListener('online',f);return()=>window.removeEventListener('online',f)},[]);
+  },[projectId,user?._id]);
+  async function refreshQueue(){const db=await fieldDb();const records=await db.getAll('reports') as OfflineReport[];const unassignedReports=unassignedLegacyReports(records).length;const legacyProjects=await db.get('projects','assigned');const legacyPhotos=(await db.getAllKeys('referencePhotos')).filter(key=>typeof key==='string'&&!key.startsWith('user:')).length;setQueue(user?._id?reportsForUser(records,user._id):[]);setUnassignedCount(unassignedReports+(legacyProjects?1:0)+legacyPhotos)}
+  useEffect(()=>{void refreshQueue();const f=()=>{void syncPending()};window.addEventListener('online',f);return()=>window.removeEventListener('online',f)},[user?._id]);
   async function capture() {
     setMessage('');
     if (!navigator.geolocation) { setMessage('This device does not provide geolocation.'); return; }
@@ -257,14 +259,44 @@ function EngineerDashboard({focusCapture=false}:{focusCapture?:boolean}) {
       setLocationStatus('PENDING_REVIEW');
     }, err => setMessage('Location access failed: ' + err.message), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }
-  async function syncPending(clientSubmissionId?:string){if(!navigator.onLine)return;const db=await fieldDb();const records=await db.getAll('reports');for(const item of records){if(clientSubmissionId&&item.clientSubmissionId!==clientSubmissionId)continue;if(syncingIds.current.has(item.clientSubmissionId))continue;syncingIds.current.add(item.clientSubmissionId);try{item.syncState='SYNCING';item.lastError=undefined;await db.put('reports',item);setQueue(await db.getAll('reports'));let mediaIds=item.mediaIds||[];if(item.photo&&!mediaIds.length){const f=new FormData();f.append('file',item.photo,item.photoName||'field-photo.jpg');f.append('projectId',item.projectId);f.append('capturedAt',item.reportingDate);f.append('latitude',String(item.latitude));f.append('longitude',String(item.longitude));f.append('locationAccuracy',String(item.accuracy));const media=await request<{_id:string}>('/media/upload',{method:'POST',body:f});mediaIds=[media._id];item.mediaIds=mediaIds;await db.put('reports',item)}await request('/engineer/sync',{method:'POST',body:JSON.stringify({clientSubmissionId:item.clientSubmissionId,projectId:item.projectId,reportingDate:item.reportingDate,description:item.description,progressPercentage:item.progressPercentage,completedWork:item.completedWork,pendingWork:item.pendingWork,coordinates:{latitude:item.latitude,longitude:item.longitude},locationAccuracy:item.accuracy,locationVerificationStatus:item.locationVerificationStatus,mediaIds})});await db.delete('reports',item.clientSubmissionId)}catch(err){item.attempts++;item.syncState='NEEDS_ATTENTION';item.lastError=err instanceof Error?err.message:'Sync failed';await db.put('reports',item)}finally{syncingIds.current.delete(item.clientSubmissionId);setQueue(await db.getAll('reports'))}}await refreshQueue();await queryClient.invalidateQueries({queryKey:['progress']})}
-  async function save(e:React.FormEvent){e.preventDefault();setMessage('');if(!position){setMessage('Capture a device GPS position before saving the field report.');return}const item:OfflineReport={clientSubmissionId:crypto.randomUUID(),projectId,reportingDate:new Date().toISOString(),description:desc,progressPercentage:Number(pct),completedWork:completed,pendingWork:pending,latitude:position.latitude,longitude:position.longitude,accuracy:accuracy||0,locationVerificationStatus:locationStatus,photo:photo||undefined,photoName:photo?.name,syncState:'SAVED_LOCALLY',attempts:0};const db=await fieldDb();await db.put('reports',item);await refreshQueue();setMessage(navigator.onLine?'Report saved locally and queued for synchronization.':'Report saved on this device. It will remain queued until you retry synchronization.');setDesc('');setPct('');setCompleted('');setPending('');setPhoto(null);if(navigator.onLine)await syncPending(item.clientSubmissionId)}
+  async function syncPending(clientSubmissionId?:string){
+    if(!navigator.onLine||user?.role!=='FIELD_ENGINEER'||!user._id)return;
+    const userId=user._id;const db=await fieldDb();const records=reportsForUser(await db.getAll('reports') as OfflineReport[],userId);
+    for(const item of records){
+      if(clientSubmissionId&&item.clientSubmissionId!==clientSubmissionId)continue;
+      if(syncingIds.current.has(item.clientSubmissionId))continue;
+      syncingIds.current.add(item.clientSubmissionId);
+      try{
+        item.syncState='SYNCING';item.lastError=undefined;await db.put('reports',item);setQueue(reportsForUser(await db.getAll('reports') as OfflineReport[],userId));
+        let mediaIds=item.mediaIds||[];
+        if(item.photo&&!mediaIds.length){const f=new FormData();f.append('file',item.photo,item.photoName||'field-photo.jpg');f.append('projectId',item.projectId);f.append('capturedAt',item.reportingDate);f.append('latitude',String(item.latitude));f.append('longitude',String(item.longitude));f.append('locationAccuracy',String(item.accuracy));const media=await request<{_id:string}>('/media/upload',{method:'POST',body:f});mediaIds=[media._id];item.mediaIds=mediaIds;await db.put('reports',item)}
+        await request('/engineer/sync',{method:'POST',body:JSON.stringify({clientSubmissionId:item.clientSubmissionId,projectId:item.projectId,reportingDate:item.reportingDate,description:item.description,progressPercentage:item.progressPercentage,completedWork:item.completedWork,pendingWork:item.pendingWork,coordinates:{latitude:item.latitude,longitude:item.longitude},locationAccuracy:item.accuracy,locationVerificationStatus:item.locationVerificationStatus,mediaIds})});
+        await db.delete('reports',item.clientSubmissionId);
+      }catch(err){item.attempts++;item.syncState='NEEDS_ATTENTION';item.lastError=err instanceof Error?err.message:'Sync failed';await db.put('reports',item)}
+      finally{syncingIds.current.delete(item.clientSubmissionId);setQueue(reportsForUser(await db.getAll('reports') as OfflineReport[],userId))}
+    }
+    await refreshQueue();await queryClient.invalidateQueries({queryKey:['progress']});
+  }
+  async function save(e:React.FormEvent){
+    e.preventDefault();setMessage('');
+    if(user?.role!=='FIELD_ENGINEER'||!user._id){setMessage('Sign in as a field engineer before saving an offline report.');return}
+    if(!position){setMessage('Capture a device GPS position before saving the field report.');return}
+    const item:OfflineReport={clientSubmissionId:crypto.randomUUID(),userId:user._id,projectId,reportingDate:new Date().toISOString(),description:desc,progressPercentage:Number(pct),completedWork:completed,pendingWork:pending,latitude:position.latitude,longitude:position.longitude,accuracy:accuracy||0,locationVerificationStatus:locationStatus,photo:photo||undefined,photoName:photo?.name,syncState:'SAVED_LOCALLY',attempts:0};
+    const db=await fieldDb();await db.put('reports',item);await refreshQueue();setMessage(navigator.onLine?'Report saved locally and queued for synchronization.':'Report saved on this device. It will remain queued until you retry synchronization.');setDesc('');setPct('');setCompleted('');setPending('');setPhoto(null);if(navigator.onLine)await syncPending(item.clientSubmissionId);
+  }
+  async function claimLegacyData(){
+    if(!user?._id)return;
+    const accepted=window.confirm(`This device has ${unassignedCount} older unassigned offline item(s). They may include another account's report text, GPS coordinates, pending photos, or cached project data. Assign all unassigned field records and cached data to ${user.email}? Nothing will be deleted.`);
+    if(!accepted)return;
+    const count=await assignLegacyOfflineDataToUser(user._id);await refreshQueue();setMessage(`Recovered older offline data for this account (${count} pending report(s)). Reports will only sync while this account is signed in.`);
+  }
   const queryClient=useQueryClient();
   if(q.isError)return <LoadingError error={q.error} />;
   return <>{focusCapture&&<div className="section-title-row capture-page-heading"><div><span className="kpi-label">FIELD ENGINEER WORKSPACE</span><h1>Photo capture</h1><p className="muted">Capture a site photo, confirm the device location and save a report. Offline submissions remain queued until the server acknowledges them.</p></div></div>}<Kpis items={[{label:'Assigned sites',value:projects.length,note:'Cached for field use'},{label:'Inspection records',value:inspections.data?.length||0,note:'Stored inspection history'},{label:'Offline sync queue',value:queue.length,note:queue.length?'Waiting for acknowledgement':'All reports synchronized',color:queue.length?'#faecd4':'#d9f2e6'},{label:'GPS capture',value:position?'Captured':'Ready',note:position?position.latitude.toFixed(4)+' N · '+position.longitude.toFixed(4)+' E':'Device permission required'}]}/>
     <div className="grid-two"><Panel title="Assigned sites">{projects.length?<div className="site-list">{projects.map(p=><button className={'site-row '+(projectId===p._id?'selected':'')} key={p._id} onClick={()=>setProject(p._id)}><div><div className="project-id">{p.projectCode}</div><strong>{p.name}</strong><div className="small muted">{p.location.district}, {p.location.state}</div></div><Status status={p.status}/></button>)}</div>:<div className="empty">No projects are assigned to this engineer.</div>}</Panel>
         <Panel id="engineer-field-report-section" title="Submit geo-tagged field log"><div className="card-pad"><form className="form-grid" onSubmit={save}><div className="field full"><label htmlFor="engineer-project">Project / corridor</label><select id="engineer-project" className="select" required value={projectId} onChange={e=>setProject(e.target.value)}>{projects.map(p=><option key={p._id} value={p._id}>{p.projectCode} · {p.name}</option>)}</select></div><div className="field full"><label htmlFor="engineer-observation">Engineering observation</label><textarea id="engineer-observation" className="textarea" required value={desc} onChange={e=>setDesc(e.target.value)} placeholder="Describe observed work, constraints, or safety issues."/></div><div className="field"><label htmlFor="engineer-progress">Observed progress (%)</label><input id="engineer-progress" className="input" type="number" min="0" max="100" step="0.1" required value={pct} onChange={e=>setPct(e.target.value)}/></div><div className="field"><label htmlFor="engineer-work-completed">Work completed</label><input id="engineer-work-completed" className="input" required value={completed} onChange={e=>setCompleted(e.target.value)}/></div><div className="field"><label htmlFor="engineer-work-pending">Work pending</label><input id="engineer-work-pending" className="input" value={pending} onChange={e=>setPending(e.target.value)}/></div><div className="field full"><SameAngleCamera referencePhotoUrl={referencePhotoUrl} photo={photo} onCapture={setPhoto}/></div><div className="field full"><button type="button" className="btn" onClick={capture}><MapPin/> Capture device GPS</button><div className="small muted">{verification}{accuracy!==null?' · accuracy '+Math.round(accuracy)+' m':''}</div></div><div className="field full"><button className="btn btn-primary" disabled={!projects.length}><Upload/> Save field report</button></div></form>{message&&<div className="notice section-gap">{message}</div>}</div></Panel></div>
     <div id="engineer-milestone-verification"><EngineerMilestoneVerification/></div>
+    {unassignedCount>0&&<div className="notice warning" role="status">{unassignedCount} older offline item(s) are unassigned. They are hidden from this account and will not sync until you explicitly recover them. <button type="button" className="btn" onClick={()=>void claimLegacyData()}>Review and assign older offline data</button></div>}
     <Panel title="Offline sync queue" action={<button className="btn" disabled={!navigator.onLine||!queue.length} onClick={()=>void syncPending()}><Activity/> Retry sync</button>}>{queue.length?<div className="table-wrap"><table><thead><tr><th>Saved at</th><th>Project</th><th>GPS status</th><th>Sync status</th><th>Attempts</th><th>Last error</th><th>Action</th></tr></thead><tbody>{queue.map(r=><tr key={r.clientSubmissionId}><td>{dateFmt(r.reportingDate)}</td><td>{projects.find(p=>p._id===r.projectId)?.name||r.projectId}</td><td><Status status={r.locationVerificationStatus||'PENDING REVIEW'}/></td><td><SyncBadge status={r.syncState||'SAVED_LOCALLY'}/></td><td>{r.attempts}</td><td>{r.lastError||'—'}</td><td>{r.syncState==='NEEDS_ATTENTION'&&<button type="button" className="btn retry-upload" aria-label="Retry upload" disabled={!navigator.onLine} onClick={()=>void syncPending(r.clientSubmissionId)}>Retry</button>}</td></tr>)}</tbody></table></div>:<div className="empty">No pending reports. Saved field submissions are retained until the server acknowledges them.</div>}</Panel>
   </>;
 }

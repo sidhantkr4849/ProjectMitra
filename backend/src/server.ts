@@ -1,13 +1,10 @@
 import 'dotenv/config';
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdir, readFile, unlink } from 'node:fs/promises';
-import { resolve } from 'node:path';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import { rateLimit } from 'express-rate-limit';
 import multer from 'multer';
 import mongoose, { Types } from 'mongoose';
 import jwt from 'jsonwebtoken';
@@ -31,21 +28,28 @@ import { buildBeforeAfterPair, selectLatestVerifiedPhoto, type VerifiedPhotoCand
 import { selectLatestVerifiedProgress } from './publicQrBoard.ts';
 import { applyMigrations } from './migrations/index.ts';
 import { developmentAccounts, hasDevelopmentCredentials, isDevelopmentRole, resolveDevelopmentAuthConfig } from './devAuth.ts';
+import { assertMediaStorageReady, readMediaObject, removeMediaObject, resolveMediaStorageConfig, storeMediaObject, validateProductionMediaStorage } from './mediaStorage.ts';
+import {
+  allowsUnsafeRequestOrigin, canLoginAccount, canReadMedia, canReadPublicMedia, configureProxyTrust, cookieDomainCoversFrontend, cookieDomainCoversOrigin, createGlobalApiRateLimiter,
+  createLoginRateLimiter, databaseHealth, governmentProjectWriteRoles, sessionCookieOptions
+} from './productionSecurity.ts';
 
 const webOrigin=process.env.WEB_ORIGIN||'http://localhost:5173';
 const secret=process.env.JWT_SECRET||'local-development-secret-change-this-before-deploying-12345';
 const cookieName='projectmitra_session';
-const uploadDir=resolve(process.env.UPLOAD_DIR||'./uploads');
+const mediaStorageConfig=resolveMediaStorageConfig();
 const developmentAuth=resolveDevelopmentAuthConfig(process.env.NODE_ENV,process.env.DEV_AUTO_LOGIN,process.env.DEV_DEFAULT_ROLE);
 let socket:SocketServer|undefined;
 const app=express();
 app.disable('x-powered-by');
+configureProxyTrust(app);
 app.use(helmet({crossOriginResourcePolicy:{policy:'cross-origin'}}));
 app.use(cors({origin:webOrigin,credentials:true}));
 app.use(express.json({limit:'1mb'}));
 app.use(cookieParser());
-app.use('/api/v1',rateLimit({windowMs:15*60*1000,limit:300,standardHeaders:'draft-8',legacyHeaders:false}));
-app.get('/api/v1/health',(_req,res)=>res.json({data:{status:'ok',database:mongoose.connection.readyState===1?'connected':'disconnected',time:new Date().toISOString()},error:null}));
+app.use('/api/v1',(req,res,next)=>{if(!allowsUnsafeRequestOrigin(req.method,req.get('origin'),webOrigin)){fail(res,403,'ORIGIN_NOT_ALLOWED','This request origin is not allowed.');return}next()});
+app.use('/api/v1',createGlobalApiRateLimiter());
+app.get('/api/v1/health',(_req,res)=>{const health=databaseHealth(mongoose.connection.readyState);res.status(health.statusCode).json(health.body)});
 
 interface AuthRequest extends Request { user?:AppUser }
 type Handler=(req:AuthRequest,res:Response,next:NextFunction)=>void|Promise<void>;
@@ -53,14 +57,14 @@ function send<T>(res:Response,data:T,status=200){res.status(status).json({data,e
 function fail(res:Response,status:number,code:string,message:string){res.status(status).json({data:null,error:{code,message}})}
 const asyncRoute=(fn:Handler)=>(req:Request,res:Response,next:NextFunction)=>Promise.resolve(fn(req as AuthRequest,res,next)).catch(next);
 function tokenFor(user:AppUser){return jwt.sign({sub:String(user._id),role:user.role},secret,{expiresIn:'12h'})}
-function setSession(res:Response,token:string){res.cookie(cookieName,token,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/',maxAge:12*60*60*1000})}
+function setSession(res:Response,token:string){res.cookie(cookieName,token,{...sessionCookieOptions(),maxAge:12*60*60*1000})}
 const auth:Handler=(req,res,next)=>{
  const raw=req.cookies?.[cookieName] as string|undefined;
  if(!raw){fail(res,401,'AUTH_REQUIRED','Sign in to continue.');return}
- try{const decoded=jwt.verify(raw,secret) as jwt.JwtPayload;void UserModel.findById(decoded.sub).then(user=>{if(!user||!user.isActive){fail(res,401,'AUTH_REQUIRED','This account is unavailable.');return}req.user={_id:user._id as Types.ObjectId,name:user.name,email:user.email,role:user.role as AppRole,organization:user.organization??undefined};next()}).catch(next)}catch{fail(res,401,'INVALID_SESSION','Your session has expired. Sign in again.')}
+ try{const decoded=jwt.verify(raw,secret) as jwt.JwtPayload;void UserModel.findById(decoded.sub).then(user=>{if(!user||!canLoginAccount(user,process.env.NODE_ENV)){fail(res,401,'AUTH_REQUIRED','This account is unavailable.');return}req.user={_id:user._id as Types.ObjectId,name:user.name,email:user.email,role:user.role as AppRole,organization:user.organization??undefined};next()}).catch(next)}catch{fail(res,401,'INVALID_SESSION','Your session has expired. Sign in again.')}
 };
 const roles=(...allowed:AppRole[]):Handler=>(req,res,next)=>{if(!req.user){fail(res,401,'AUTH_REQUIRED','Sign in to continue.');return}if(!allowed.includes(req.user.role)){fail(res,403,'FORBIDDEN','Your account does not have permission for this operation.');return}next()};
-const govRoles:AppRole[]=['GOVERNMENT_ADMIN','GOVERNMENT_OFFICER'];
+const govRoles:AppRole[]=governmentProjectWriteRoles;
 const govReadRoles:AppRole[]=[...govRoles,'GOVERNMENT_EMPLOYEE'];
 const projectReadRoles:AppRole[]=[...govReadRoles,'CONTRACTOR','FIELD_ENGINEER'];
 const canViewAllGovernmentProjects=(role:AppRole)=>govRoles.includes(role);
@@ -132,10 +136,10 @@ function scopedQuery(user:AppUser){
  return {...visibility,status:{$ne:'ARCHIVED'}};
 }
 const router=express.Router();
-router.post('/auth/login',asyncRoute(async(req,res)=>{
+router.post('/auth/login',createLoginRateLimiter(),asyncRoute(async(req,res)=>{
  const body=z.object({email:z.string().email().transform(s=>s.toLowerCase()),password:z.string().min(1).max(200)}).safeParse(req.body);
  if(!body.success){fail(res,400,'VALIDATION_ERROR','Enter a valid email and password.');return}
- const user=await UserModel.findOne({email:body.data.email,isActive:true}).select('+passwordHash');
+ const user=await UserModel.findOne({email:body.data.email,isActive:true,...(process.env.NODE_ENV==='production'?{demonstration:{$ne:true}}:{})}).select('+passwordHash');
  if(!user||!await bcrypt.compare(body.data.password,user.passwordHash)){fail(res,401,'INVALID_CREDENTIALS','Email or password is incorrect.');return}
  const safe={_id:user._id,name:user.name,email:user.email,role:user.role,organization:user.organization};
  setSession(res,tokenFor(safe as AppUser));send(res,safe);
@@ -160,7 +164,7 @@ if(developmentAuth.enabled)router.post('/auth/dev-session',asyncRoute(async(req,
  const safe={_id:user._id,name:user.name,email:user.email,role:user.role,organization:user.organization};
  setSession(res,tokenFor(safe as AppUser));send(res,safe);
 }));
-router.post('/auth/logout',(_req,res)=>{res.clearCookie(cookieName,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',path:'/'});send(res,{signedOut:true})});
+router.post('/auth/logout',(_req,res)=>{res.clearCookie(cookieName,sessionCookieOptions());send(res,{signedOut:true})});
 router.post('/auth/refresh',auth,asyncRoute(async(req,res)=>{setSession(res,tokenFor(req.user!));send(res,{refreshed:true})}));
 router.get('/auth/me',auth,asyncRoute(async(req,res)=>send(res,req.user)));
 router.get('/users',auth,roles(...govRoles),asyncRoute(async(_req,res)=>{const users=await UserModel.find({isActive:true}).where('role').in(['CONTRACTOR','GOVERNMENT_EMPLOYEE','FIELD_ENGINEER']).select('name role organization').sort({name:1}).lean();send(res,{contractors:users.filter(u=>u.role==='CONTRACTOR'),employees:users.filter(u=>u.role==='GOVERNMENT_EMPLOYEE'),engineers:users.filter(u=>u.role==='FIELD_ENGINEER')})}));
@@ -332,7 +336,7 @@ router.post('/projects/:id/delay-reasons',auth,roles(...govRoles),asyncRoute(asy
  const project=await ProjectModel.findById(parsedProjectId.data);if(!project){fail(res,404,'NOT_FOUND','Project was not found.');return}
  const body=z.object({category:z.enum(['MATERIAL_SHORTAGE','PAYMENT_PENDING','PERMISSION','WEATHER','LABOUR','OTHER']),description:z.string().trim().min(3).max(2000),responsiblePerson:z.string().trim().min(2).max(120),resolutionDeadline:z.coerce.date()}).safeParse(req.body);
  if(!body.success){fail(res,400,'VALIDATION_ERROR','Delay reason fields are invalid.');return}
- const reason=await DelayReasonModel.create({...body.data,projectId:project._id,status:'OPEN',createdBy:req.user!._id,createdByRole:req.user!.role});await recordAudit(req.user!,'DELAY_REASON_CREATED','DelayReason',reason._id,{projectId:String(project._id),category:reason.category,status:reason.status,responsiblePerson:reason.responsiblePerson,resolutionDeadline:reason.resolutionDeadline});send(res,reason,201);
+ const reason=await DelayReasonModel.create({...body.data,projectId:project._id,status:'OPEN',createdBy:req.user!._id,createdByRole:req.user!.role as 'GOVERNMENT_ADMIN'|'GOVERNMENT_OFFICER'});await recordAudit(req.user!,'DELAY_REASON_CREATED','DelayReason',reason._id,{projectId:String(project._id),category:reason.category,status:reason.status,responsiblePerson:reason.responsiblePerson,resolutionDeadline:reason.resolutionDeadline});send(res,reason,201);
 }));
 router.patch('/delay-reasons/:id/status',auth,roles(...govRoles),asyncRoute(async(req,res)=>{
  const parsedId=idSchema.safeParse(req.params.id);if(!parsedId.success){fail(res,400,'INVALID_ID','Delay reason ID is invalid.');return}
@@ -418,27 +422,31 @@ router.post('/engineer/sync',auth,roles('FIELD_ENGINEER'),asyncRoute(async(req,r
  await recordAudit(req.user!,'OFFLINE_REPORT_SYNCED','ProgressReport',report._id,{clientSubmissionId:parsed.data.clientSubmissionId});await recordAudit(req.user!,'INSPECTION_SUBMITTED','Inspection',inspection._id,{projectId:String(project._id),inspectionStatus:inspection.inspectionStatus});await notify(project.contractorId?[project.contractorId as Types.ObjectId]:[],'INSPECTION_COMPLETED','Field report received',project.name+' has a field report awaiting review.',inspection._id);send(res,{report,duplicate:false},201);
 }));
 
-await mkdir(uploadDir,{recursive:true});
-const upload=multer({storage:multer.diskStorage({destination:uploadDir,filename:(_req,file,cb)=>cb(null,new Types.ObjectId().toString()+'-'+file.originalname.replace(/[^a-zA-Z0-9._-]/g,'_'))}),limits:{fileSize:10*1024*1024,files:1},fileFilter:(_req,file,cb)=>cb(null,['image/jpeg','image/png','image/webp'].includes(file.mimetype))});
+const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:10*1024*1024,files:1},fileFilter:(_req,file,cb)=>cb(null,['image/jpeg','image/png','image/webp'].includes(file.mimetype))});
 router.post('/media/upload',auth,upload.single('file'),asyncRoute(async(req,res)=>{
  const file=req.file;if(!file){fail(res,400,'FILE_REQUIRED','Choose a JPEG, PNG or WebP image under 10 MB.');return}
- const bytes=await readFile(file.path);const jpeg=bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;const png=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));const webp=bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP';
- if(!jpeg&&!png&&!webp){await unlink(file.path).catch(()=>undefined);fail(res,400,'INVALID_IMAGE','File contents are not a supported JPEG, PNG or WebP image.');return}
+ const bytes=file.buffer;const jpeg=bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff;const png=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));const webp=bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP';
+ if(!jpeg&&!png&&!webp){fail(res,400,'INVALID_IMAGE','File contents are not a supported JPEG, PNG or WebP image.');return}
   const parsed=z.object({projectId:z.string(),capturedAt:z.coerce.date().optional(),captureTimeZone:z.string().trim().min(1).max(100).optional(),captureReference:z.string().uuid().optional(),captureMethod:z.enum(['BROWSER_CAMERA']).optional(),latitude:z.coerce.number().min(-90).max(90).optional(),longitude:z.coerce.number().min(-180).max(180).optional(),locationAccuracy:z.coerce.number().min(0).optional()}).safeParse(req.body);
- if(!parsed.success){await unlink(file.path).catch(()=>undefined);fail(res,400,'VALIDATION_ERROR','Image metadata is invalid.');return}
-  if(parsed.data.captureMethod==='BROWSER_CAMERA'&&(!parsed.data.capturedAt||!parsed.data.captureTimeZone||!parsed.data.captureReference||parsed.data.latitude===undefined||parsed.data.longitude===undefined||parsed.data.locationAccuracy===undefined)){await unlink(file.path).catch(()=>undefined);fail(res,400,'CAMERA_METADATA_REQUIRED','Camera evidence requires a capture time, timezone, unique capture reference and device GPS with accuracy.');return}
- const project=await projectFor(req.user!,parsed.data.projectId);if(!project){await unlink(file.path).catch(()=>undefined);fail(res,403,'FORBIDDEN','This project is not assigned to your account.');return}
+ if(!parsed.success){fail(res,400,'VALIDATION_ERROR','Image metadata is invalid.');return}
+  if(parsed.data.captureMethod==='BROWSER_CAMERA'&&(!parsed.data.capturedAt||!parsed.data.captureTimeZone||!parsed.data.captureReference||parsed.data.latitude===undefined||parsed.data.longitude===undefined||parsed.data.locationAccuracy===undefined)){fail(res,400,'CAMERA_METADATA_REQUIRED','Camera evidence requires a capture time, timezone, unique capture reference and device GPS with accuracy.');return}
+ const project=await projectFor(req.user!,parsed.data.projectId);if(!project){fail(res,403,'FORBIDDEN','This project is not assigned to your account.');return}
   const imageHash=createHash('sha256').update(bytes).digest('hex');
-  const doc=await MediaAssetModel.create({projectId:project._id,ownerId:req.user!._id,capturingUserId:req.user!._id,storageKey:file.filename,originalName:file.originalname,mimeType:file.mimetype,sizeBytes:file.size,capturedAt:parsed.data.capturedAt,captureTimeZone:parsed.data.captureTimeZone,captureReference:parsed.data.captureReference,captureMethod:parsed.data.captureMethod||'LEGACY_UPLOAD',imageHash,coordinates:parsed.data.latitude!==undefined&&parsed.data.longitude!==undefined?{latitude:parsed.data.latitude,longitude:parsed.data.longitude}:undefined,locationAccuracy:parsed.data.locationAccuracy,verificationStatus:'UNVERIFIED'});
+  const storageKey=new Types.ObjectId().toString();
+  await storeMediaObject(storageKey,bytes,file.mimetype,mediaStorageConfig);
+  let doc;
+  try{doc=await MediaAssetModel.create({projectId:project._id,ownerId:req.user!._id,capturingUserId:req.user!._id,storageKey,originalName:file.originalname,mimeType:file.mimetype,sizeBytes:file.size,capturedAt:parsed.data.capturedAt,captureTimeZone:parsed.data.captureTimeZone,captureReference:parsed.data.captureReference,captureMethod:parsed.data.captureMethod||'LEGACY_UPLOAD',imageHash,coordinates:parsed.data.latitude!==undefined&&parsed.data.longitude!==undefined?{latitude:parsed.data.latitude,longitude:parsed.data.longitude}:undefined,locationAccuracy:parsed.data.locationAccuracy,verificationStatus:'UNVERIFIED'})}
+  catch(error){await removeMediaObject(storageKey,mediaStorageConfig).catch(cleanupError=>console.error('Could not remove an unreferenced evidence object',cleanupError));throw error}
   await recordAudit(req.user!,'MEDIA_UPLOADED','MediaAsset',doc._id,{projectId:String(project._id),sizeBytes:file.size,imageHash,captureMethod:doc.captureMethod,captureReference:doc.captureReference,capturedAt:doc.capturedAt,captureTimeZone:doc.captureTimeZone,coordinates:doc.coordinates,locationAccuracy:doc.locationAccuracy});send(res,doc,201);
 }));
-router.get('/public/media/:id',asyncRoute(async(req,res)=>{const media=await MediaAssetModel.findById(req.params.id);if(!media||!media.isPublicApproved||media.verificationStatus!=='VERIFIED'){fail(res,404,'NOT_FOUND','Publicly approved image was not found.');return}const project=await ProjectModel.findById(media.projectId);if(!project?.isPublic){fail(res,404,'NOT_FOUND','Publicly approved image was not found.');return}res.type(media.mimeType);res.sendFile(resolve(uploadDir,media.storageKey),err=>{if(err&&!res.headersSent)fail(res,404,'FILE_MISSING','Image file is unavailable.')})}));
+router.get('/public/media/:id',asyncRoute(async(req,res)=>{const media=await MediaAssetModel.findById(req.params.id);if(!media){fail(res,404,'NOT_FOUND','Publicly approved image was not found.');return}const project=await ProjectModel.findById(media.projectId);if(!canReadPublicMedia({projectIsPublic:!!project?.isPublic,mediaIsPublicApproved:media.isPublicApproved,verificationStatus:media.verificationStatus})){fail(res,404,'NOT_FOUND','Publicly approved image was not found.');return}let bytes:Buffer;try{bytes=await readMediaObject(media.storageKey,mediaStorageConfig)}catch{fail(res,404,'FILE_MISSING','Image file is unavailable.');return}res.set('Cache-Control','private, no-store').type(media.mimeType).send(bytes)}));
 router.patch('/government/media/:id/review',auth,roles(...govRoles),asyncRoute(async(req,res)=>{const body=z.object({verificationStatus:z.enum(['UNVERIFIED','PENDING_REVIEW','VERIFIED']),isPublicApproved:z.boolean().default(false)}).safeParse(req.body);if(!body.success){fail(res,400,'VALIDATION_ERROR','Media review fields are invalid.');return}const media=await MediaAssetModel.findById(req.params.id);if(!media){fail(res,404,'NOT_FOUND','Image was not found.');return}const project=await ProjectModel.findById(media.projectId);if(body.data.isPublicApproved&&(!project?.isPublic||body.data.verificationStatus!=='VERIFIED')){fail(res,409,'PUBLICATION_REQUIRES_VERIFICATION','Only verified photographs on public projects can be published.');return}media.verificationStatus=body.data.verificationStatus;media.isPublicApproved=body.data.isPublicApproved;await media.save();await recordAudit(req.user!,'MEDIA_REVIEWED','MediaAsset',media._id,{verificationStatus:media.verificationStatus,isPublicApproved:media.isPublicApproved});send(res,{_id:media._id,verificationStatus:media.verificationStatus,isPublicApproved:media.isPublicApproved})}));
 router.get('/media/:id/file',auth,asyncRoute(async(req,res)=>{
  const media=await MediaAssetModel.findById(req.params.id);if(!media){fail(res,404,'NOT_FOUND','Image was not found.');return}
  const project=await ProjectModel.findById(media.projectId);
- if(!project||(!canAccessProject(req.user!,project)&&!(project.isPublic&&media.isPublicApproved))){fail(res,403,'FORBIDDEN','You cannot access this image.');return}
- res.type(media.mimeType);res.sendFile(resolve(uploadDir,media.storageKey),err=>{if(err&&!res.headersSent)fail(res,404,'FILE_MISSING','Image file is unavailable.')});
+ if(!project||!canReadMedia({projectIsPublic:project.isPublic,mediaIsPublicApproved:media.isPublicApproved,verificationStatus:media.verificationStatus,userCanAccessProject:canAccessProject(req.user!,project)})){fail(res,403,'FORBIDDEN','You cannot access this image.');return}
+ let bytes:Buffer;try{bytes=await readMediaObject(media.storageKey,mediaStorageConfig)}catch{fail(res,404,'FILE_MISSING','The stored evidence image is unavailable.');return}
+ res.set('Cache-Control','private, no-store').type(media.mimeType).send(bytes);
 }));
 router.get('/funds',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
   const pids=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
@@ -473,7 +481,7 @@ router.post('/ai/evidence/:id/analyze',auth,roles(...govReadRoles,'FIELD_ENGINEE
  const mediaId=idSchema.safeParse(req.params.id);if(!mediaId.success){fail(res,400,'INVALID_ID','Evidence ID is invalid.');return}
  const media=await MediaAssetModel.findById(mediaId.data);if(!media){fail(res,404,'NOT_FOUND','Construction evidence was not found.');return}
  const project=await projectFor(req.user!,String(media.projectId));if(!project){fail(res,404,'NOT_FOUND','Construction evidence is not available to this account.');return}
- let bytes:Buffer;try{bytes=await readFile(resolve(uploadDir,media.storageKey))}catch{fail(res,404,'FILE_MISSING','The stored evidence image is unavailable.');return}
+ let bytes:Buffer;try{bytes=await readMediaObject(media.storageKey,mediaStorageConfig)}catch{fail(res,404,'FILE_MISSING','The stored evidence image is unavailable.');return}
  const [milestones,latestReport]=await Promise.all([MilestoneModel.find({projectId:project._id}).select('name progressPercentage approvalStatus').lean(),ProgressReportModel.findOne({projectId:project._id}).sort({reportingDate:-1}).select('progressPercentage').lean()]);
  let result;try{result=await analyzeConstructionImage({bytes,mimeType:media.mimeType,projectCode:project.projectCode,projectName:project.name,category:project.category,milestones,reportedProgress:latestReport?.progressPercentage})}catch(error){if(error instanceof CameraAnalysisError){const status=error.code==='AI_NOT_CONFIGURED'?503:error.code==='AI_PROVIDER_ERROR'?502:502;fail(res,status,error.code,error.message);return}throw error}
  const analysis=await CameraAnalysisModel.create({projectId:project._id,evidenceId:media._id,requestedBy:req.user!._id,provider:result.provider,modelVersion:result.modelVersion,workStageSummary:result.workStageSummary,observations:result.observations,warnings:result.warnings,cannotDetermine:result.cannotDetermine,reviewStatus:'PENDING_REVIEW',generatedAt:new Date()});
@@ -491,7 +499,7 @@ router.post('/ai/projects/:id/predict',auth,roles(...govRoles),asyncRoute(async(
  const project=await ProjectModel.findById(req.params.id);if(!project){fail(res,404,'NOT_FOUND','Project was not found.');return}
  const [reports,milestones]=await Promise.all([ProgressReportModel.find({projectId:project._id}).sort({reportingDate:1}).lean(),MilestoneModel.find({projectId:project._id}).lean()]);
  const result=await assess(project.toObject(),reports,milestones);
- const insight=await AIInsightModel.create({projectId:project._id,insightType:'DELAY_PREDICTION',riskCategory:result.riskCategory,delayProbability:result.delayProbability,predictedCompletionDate:result.predictedCompletionDate,explanation:result.explanation,supportingEvidence:result.supportingEvidence,recommendation:result.recommendation,generatedAt:new Date(),modelVersion:result.modelVersion,insufficientData:result.insufficientData});
+ const insight=await AIInsightModel.create({projectId:project._id,insightType:'DELAY_PREDICTION',riskCategory:result.riskCategory as 'LOW'|'MODERATE'|'HIGH'|'CRITICAL'|'INSUFFICIENT_DATA',delayProbability:result.delayProbability,predictedCompletionDate:result.predictedCompletionDate,explanation:result.explanation,supportingEvidence:result.supportingEvidence,recommendation:result.recommendation,generatedAt:new Date(),modelVersion:result.modelVersion,insufficientData:result.insufficientData});
  await recordAudit(req.user!,'AI_ASSESSMENT_GENERATED','AIInsight',insight._id,{riskCategory:insight.riskCategory,modelVersion:insight.modelVersion});send(res,insight,201);
 }));
 router.get('/notifications',auth,asyncRoute(async(req,res)=>send(res,await NotificationModel.find({recipientId:req.user!._id}).sort({createdAt:-1}).limit(100))));
@@ -572,10 +580,31 @@ app.use((err:unknown,_req:Request,res:Response,_next:NextFunction)=>{
 });
 export {app};
 export const httpServer=createServer(app);
-export function attachSocket(server=httpServer){socket=new SocketServer(server,{cors:{origin:webOrigin,credentials:true}});socket.use((client,next)=>{
+export function attachSocket(server=httpServer){socket=new SocketServer(server,{cors:{origin:webOrigin,credentials:true}});socket.use(async(client,next)=>{
  const raw=client.handshake.headers.cookie||'';const match=raw.split(';').map(x=>x.trim()).find(x=>x.startsWith(cookieName+'='));
  if(!match){next(new Error('Authentication required'));return}
- try{const decoded=jwt.verify(decodeURIComponent(match.slice(cookieName.length+1)),secret) as jwt.JwtPayload;client.data.userId=String(decoded.sub);next()}catch{next(new Error('Invalid session'))}
+ try{
+  const decoded=jwt.verify(decodeURIComponent(match.slice(cookieName.length+1)),secret) as jwt.JwtPayload;
+  const user=await UserModel.findById(decoded.sub).select('_id isActive demonstration');
+  if(!user||!canLoginAccount(user,process.env.NODE_ENV)){next(new Error('Account is unavailable'));return}
+  client.data.userId=String(user._id);next();
+ }catch{next(new Error('Invalid session'))}
 });socket.on('connection',client=>{client.join('user:'+client.data.userId)});return socket}
-export async function start(){if(process.env.NODE_ENV==='production'&&(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32))throw new Error('JWT_SECRET must be at least 32 characters in production');await mongoose.connect(process.env.MONGODB_URI||'mongodb://127.0.0.1:27017/projectmitra');const db=mongoose.connection.db;if(!db)throw new Error('MongoDB connection is unavailable.');const applied=await applyMigrations(db);if(applied.length)console.log('Applied database migrations: '+applied.join(', '));attachSocket();startDelayReasonEscalationScheduler();const port=Number(process.env.PORT)||4000;httpServer.listen(port,()=>console.log('ProjectMitra API listening on '+port))}
+export async function start(){
+ if(process.env.NODE_ENV==='production'){
+  if(process.env.DEV_AUTO_LOGIN==='true')throw new Error('DEV_AUTO_LOGIN must be false in production.');
+  if(!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32||process.env.JWT_SECRET==='local-development-secret-change-this-before-deploying-12345')throw new Error('JWT_SECRET must be a non-default secret of at least 32 characters in production.');
+  if(!process.env.MONGODB_URI)throw new Error('MONGODB_URI is required in production.');
+  if(!process.env.WEB_ORIGIN)throw new Error('WEB_ORIGIN is required in production.');
+  if(!process.env.API_ORIGIN)throw new Error('API_ORIGIN is required in production for Socket.IO.');
+  const origin=new URL(process.env.WEB_ORIGIN);if(origin.protocol!=='https:'||origin.origin!==process.env.WEB_ORIGIN||['localhost','127.0.0.1'].includes(origin.hostname))throw new Error('WEB_ORIGIN must be the HTTPS production frontend origin without a path.');
+  const apiOrigin=new URL(process.env.API_ORIGIN);if(apiOrigin.protocol!=='https:'||apiOrigin.origin!==process.env.API_ORIGIN||['localhost','127.0.0.1'].includes(apiOrigin.hostname))throw new Error('API_ORIGIN must be the HTTPS production API origin without a path.');
+  if(!process.env.COOKIE_DOMAIN||!cookieDomainCoversFrontend(process.env)||!cookieDomainCoversOrigin(process.env.COOKIE_DOMAIN,process.env.API_ORIGIN))throw new Error('COOKIE_DOMAIN must be a shared parent domain that includes WEB_ORIGIN and API_ORIGIN.');
+  validateProductionMediaStorage(mediaStorageConfig);
+ }
+ await assertMediaStorageReady(mediaStorageConfig);
+ await mongoose.connect(process.env.MONGODB_URI||'mongodb://127.0.0.1:27017/projectmitra');
+ const db=mongoose.connection.db;if(!db)throw new Error('MongoDB connection is unavailable.');const applied=await applyMigrations(db);if(applied.length)console.log('Applied database migrations: '+applied.join(', '));
+ attachSocket();startDelayReasonEscalationScheduler();const port=Number(process.env.PORT)||4000;httpServer.listen(port,()=>console.log('ProjectMitra API listening on '+port))
+}
 if(process.env.NODE_ENV!=='test')void start().catch(err=>{console.error('ProjectMitra API failed to start',err);process.exitCode=1});

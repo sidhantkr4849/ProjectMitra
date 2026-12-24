@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, ChevronDown, Landmark, LogOut, Menu, Search, ShieldCheck, UserRound, X } from 'lucide-react';
 import { useAuth } from '../auth';
+import { clearUserOfflineCaches, pendingOfflineReportCount } from '../offlineQueue';
 import { findNavigationTrail, navigationForRole, type NavigationItem } from '../navigation';
 import type { DevelopmentRole, Role } from '../types';
 import { useReducedMotionPreference } from '../utils/motion';
@@ -130,7 +131,16 @@ export function SidebarDrawer() {
   }
 
   async function leaveAccount() {
+    if (user?.role === 'FIELD_ENGINEER' && user._id) {
+      let pending = 0;
+      try { pending = await pendingOfflineReportCount(user._id); }
+      catch { window.alert('Sign-out was stopped because ProjectMitra could not check the local field queue. Retry after the queue is available.'); return; }
+      if (pending > 0 && !window.confirm(`${pending} unsubmitted field report(s) will remain on this device, including report text, GPS and any pending photos. They are not encrypted at rest and will only be shown or synced by this account in ProjectMitra. Sync first or use a managed device. Sign out and retain them?`)) return;
+      try { await clearUserOfflineCaches(user._id); }
+      catch { window.alert('Sign-out was stopped because cached field project data could not be cleared. Try again before another person uses this device.'); return; }
+    }
     await signOut();
+    queryClient.clear();
     setOpen(false);
     navigate('/', { replace: true });
   }
