@@ -36,7 +36,7 @@ The backend runs on Render and the frontend on Vercel. The Vercel config builds 
 
 Production media needs durable storage. Configure private S3-compatible storage with `STORAGE_PROVIDER=s3`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and (for R2) `S3_ENDPOINT`. Render container filesystems are not a substitute for durable media storage. Run `npm run migrate` once against the production database before first use, then provision a real user with `NODE_ENV=production npm run user:create` using the production database settings.
 
-For Vercel, keep the repository root as the project root. `vercel.json` sets the workspace install/build commands, `frontend/dist` output directory, and Render proxy destinations. Set `VITE_API_BASE_URL=/api/v1`; leave `VITE_SOCKET_URL` unset so Socket.IO uses the Vercel origin and its proxy route.
+For Vercel, either the repository root or `frontend` can be the project root. Root `vercel.json` and `frontend/vercel.json` both set the frontend build and Render proxy destinations. Set no production API/socket URL override; production uses the same-origin `/api/v1` and `/socket.io` proxy paths.
 
 ## Important behavior
 
