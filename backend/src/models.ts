@@ -183,4 +183,4 @@ export const DelayReasonModel = getModel('DelayReason',delayReasonSchema);
 export const AuditLogModel = getModel('AuditLog',auditLogSchema);
 export const SyncRecordModel = getModel('SyncRecord',syncRecordSchema);
 export type AppRole = 'GOVERNMENT_ADMIN'|'GOVERNMENT_OFFICER'|'GOVERNMENT_EMPLOYEE'|'CITIZEN'|'CONTRACTOR'|'FIELD_ENGINEER';
-export type AppUser = { _id: mongoose.Types.ObjectId; name:string; email:string; role:AppRole; organization?:string };
+export type AppUser = { _id: mongoose.Types.ObjectId; name:string; email:string; role:AppRole; organization?:string; demonstration?:boolean };

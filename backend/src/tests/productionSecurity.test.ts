@@ -4,12 +4,25 @@ import express from 'express';
 import {
   allowsUnsafeRequestOrigin, canCreateOrEditProjects, canLoginAccount, canReadMedia, canReadPublicMedia,
   configureProxyTrust, cookieDomainCoversFrontend, cookieDomainCoversOrigin, createLoginRateLimiter, databaseHealth, resolveTrustedProxyHops,
-  sessionCookieOptions, normalizeOrigin
+  sessionCookieOptions, normalizeOrigin, isReadOnlyDemoRequest
 } from '../productionSecurity.ts';
 
 test('origin settings normalize a trailing slash and reject paths', () => {
   assert.equal(normalizeOrigin('https://project-mitra-beige.vercel.app/'), 'https://project-mitra-beige.vercel.app');
   assert.throws(() => normalizeOrigin('https://example.com/app'), /without credentials/);
+});
+
+test('production demo accounts require the explicit flag and remain read-only', () => {
+  const demo = { isActive: true, demonstration: true };
+  assert.equal(canLoginAccount(demo, 'production'), false);
+  assert.equal(canLoginAccount(demo, 'production', true), true);
+  assert.equal(canLoginAccount(demo, 'development'), true);
+  assert.equal(isReadOnlyDemoRequest(true, 'GET', 'production'), false);
+  assert.equal(isReadOnlyDemoRequest(true, 'POST', 'production'), true);
+  assert.equal(isReadOnlyDemoRequest(true, 'POST', 'production', '/auth/refresh'), false);
+  assert.equal(isReadOnlyDemoRequest(true, 'PATCH', 'production'), true);
+  assert.equal(isReadOnlyDemoRequest(true, 'POST', 'development'), false);
+  assert.equal(isReadOnlyDemoRequest(false, 'POST', 'production'), false);
 });
 
 test('production demo users are rejected while development demos remain available', () => {

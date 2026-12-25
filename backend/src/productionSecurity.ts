@@ -16,8 +16,14 @@ export function canCreateOrEditProjects(role: AppRole) {
   return governmentProjectWriteRoles.includes(role);
 }
 
-export function canLoginAccount(user: { isActive: boolean; demonstration?: boolean }, nodeEnv: string | undefined) {
-  return user.isActive && !(nodeEnv === 'production' && user.demonstration === true);
+export function canLoginAccount(user: { isActive: boolean; demonstration?: boolean }, nodeEnv: string | undefined, productionDemoLoginEnabled = false) {
+  return user.isActive && !(nodeEnv === 'production' && user.demonstration === true && !productionDemoLoginEnabled);
+}
+
+export function isReadOnlyDemoRequest(demonstration: boolean | undefined, method: string, nodeEnv: string | undefined, path?: string) {
+  const upperMethod = method.toUpperCase();
+  const safeSessionRefresh = upperMethod === 'POST' && path === '/auth/refresh';
+  return nodeEnv === 'production' && demonstration === true && !['GET', 'HEAD', 'OPTIONS'].includes(upperMethod) && !safeSessionRefresh;
 }
 
 export function canReadPublicMedia(input: { projectIsPublic: boolean; mediaIsPublicApproved: boolean; verificationStatus: string }) {

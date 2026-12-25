@@ -6,6 +6,7 @@ interface AuthValue {
   user: User | null;
   loading: boolean;
   devAuthEnabled: boolean;
+  demoLoginAvailable: boolean;
   signIn(email: string, password: string): Promise<User>;
   signInDemo(email: string, password: string, role: DevelopmentRole): Promise<User>;
   signOut(): Promise<void>;
@@ -14,7 +15,7 @@ interface AuthValue {
 const AuthContext = createContext<AuthValue | null>(null);
 const offlineProfileKey = 'projectmitra:field-profile';
 const developmentRoleKey = 'projectmitra:dev-role';
-const developmentRoles: DevelopmentRole[] = ['GOVERNMENT_ADMIN', 'GOVERNMENT_EMPLOYEE', 'CONTRACTOR', 'CITIZEN'];
+const developmentRoles: DevelopmentRole[] = ['GOVERNMENT_ADMIN', 'GOVERNMENT_OFFICER', 'GOVERNMENT_EMPLOYEE', 'CONTRACTOR', 'FIELD_ENGINEER', 'CITIZEN'];
 let bootstrapDevelopmentRequest: { role?: DevelopmentRole; promise: Promise<User> } | undefined;
 
 function bootstrapDevelopmentSession(role?: DevelopmentRole) {
@@ -37,10 +38,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [devAuthEnabled, setDevAuthEnabled] = useState(false);
+  const [demoLoginAvailable, setDemoLoginAvailable] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     async function initializeSession() {
+      try {
+        const config = await api.authConfig();
+        if (!cancelled) setDemoLoginAvailable(config.demoLoginEnabled);
+      } catch {
+        if (!cancelled) setDemoLoginAvailable(false);
+      }
       if (import.meta.env.DEV) {
         try {
           const profile = await bootstrapDevelopmentSession(savedDevelopmentRole());
@@ -83,6 +91,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     loading,
     devAuthEnabled,
+    demoLoginAvailable,
     async signIn(email, password) {
       const next = await api.login(email, password);
       setUser(next);
@@ -95,8 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async signInDemo(email, password, role) {
       const next = await api.devSession(role, email, password);
       setUser(next);
-      setDevAuthEnabled(true);
-      localStorage.setItem(developmentRoleKey, next.role as DevelopmentRole);
+      const localDevelopmentSession = import.meta.env.DEV;
+      setDevAuthEnabled(localDevelopmentSession);
+      if (localDevelopmentSession) localStorage.setItem(developmentRoleKey, next.role as DevelopmentRole);
       localStorage.removeItem(offlineProfileKey);
       return next;
     },
@@ -114,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setDevAuthEnabled(false);
       setUser(null);
     }
-  }), [user, loading, devAuthEnabled]);
+  }), [user, loading, devAuthEnabled, demoLoginAvailable]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

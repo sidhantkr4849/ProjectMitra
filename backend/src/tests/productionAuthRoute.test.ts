@@ -34,6 +34,9 @@ test('production login rejects demo users and issues/clears the same secure cook
     const address = server.address();
     assert.ok(address && typeof address !== 'string');
     const base = `http://127.0.0.1:${address.port}`;
+    const config = await fetch(`${base}/api/v1/auth/config`);
+    assert.equal(config.status, 200);
+    assert.deepEqual((await config.json()).data, { demoLoginEnabled: false, productionReadOnlyDemo: false });
     process.env.NODE_ENV = 'production';
     try {
       const denied = await fetch(`${base}/api/v1/auth/login`, {

@@ -1,7 +1,7 @@
 export type Role = 'GOVERNMENT_ADMIN' | 'GOVERNMENT_OFFICER' | 'GOVERNMENT_EMPLOYEE' | 'CITIZEN' | 'CONTRACTOR' | 'FIELD_ENGINEER';
-export type DevelopmentRole = Extract<Role, 'GOVERNMENT_ADMIN' | 'GOVERNMENT_EMPLOYEE' | 'CONTRACTOR' | 'CITIZEN'>;
+export type DevelopmentRole = Role;
 export type ProjectStatus = 'PLANNED' | 'ACTIVE' | 'AT_RISK' | 'DELAYED' | 'COMPLETED' | 'ARCHIVED';
-export interface User { _id: string; name: string; email: string; role: Role; organization?: string }
+export interface User { _id: string; name: string; email: string; role: Role; organization?: string; demonstration?: boolean }
 export interface Project {
   _id: string; projectCode: string; name: string; description: string; category: string;
   location: { state: string; district: string; address?: string; coordinates: { type: 'Point'; coordinates: [number, number] } };

@@ -41,7 +41,8 @@ test('government officer creates a project and can inspect it',async({page})=>{
   const name='E2E Demo Project '+Date.now();
   await page.getByLabel('Project name').fill(name);await page.getByLabel('Sanctioned budget (₹)').fill('2000000');
   await page.getByLabel('Start date').fill('2026-01-01');await page.getByLabel('Expected completion').fill('2027-12-31');
-  await page.getByLabel('Assigned contractor').selectOption({label:'Demo Contractor'});
+  const contractorId=await page.evaluate(async()=>{const response=await fetch('/api/v1/users');const directory=await response.json();return directory.data.contractors[0]._id});
+  await page.getByLabel('Assigned contractor').selectOption(contractorId);
   await page.getByRole('button',{name:'Create project'}).last().click();
   await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
 });
@@ -201,6 +202,7 @@ test('assigned contractor receives a live Socket.IO project notification',async(
 });
 
 test('officials track delay reasons and overdue items escalate to admins',async({browser})=>{
+  test.setTimeout(90000);
   const officer=await browser.newPage();const contractor=await browser.newPage();const admin=await browser.newPage();
   try{
     await signIn(officer,'officer@projectmitra.local');

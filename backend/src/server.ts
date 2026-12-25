@@ -30,7 +30,7 @@ import { applyMigrations } from './migrations/index.ts';
 import { developmentAccounts, hasDevelopmentCredentials, isDevelopmentRole, resolveDevelopmentAuthConfig } from './devAuth.ts';
 import { assertMediaStorageReady, readMediaObject, removeMediaObject, resolveMediaStorageConfig, storeMediaObject, validateProductionMediaStorage } from './mediaStorage.ts';
 import {
-  allowsUnsafeRequestOrigin, canLoginAccount, canReadMedia, canReadPublicMedia, configureProxyTrust, cookieDomainCoversOrigin, createGlobalApiRateLimiter, normalizeOrigin,
+  allowsUnsafeRequestOrigin, canLoginAccount, canReadMedia, canReadPublicMedia, configureProxyTrust, cookieDomainCoversOrigin, createGlobalApiRateLimiter, isReadOnlyDemoRequest, normalizeOrigin,
   createLoginRateLimiter, databaseHealth, governmentProjectWriteRoles, sessionCookieOptions
 } from './productionSecurity.ts';
 
@@ -38,7 +38,10 @@ const webOrigin=normalizeOrigin(process.env.WEB_ORIGIN||'http://localhost:5173')
 const secret=process.env.JWT_SECRET||'local-development-secret-change-this-before-deploying-12345';
 const cookieName='projectmitra_session';
 const mediaStorageConfig=resolveMediaStorageConfig();
-const developmentAuth=resolveDevelopmentAuthConfig(process.env.NODE_ENV,process.env.DEV_AUTO_LOGIN,process.env.DEV_DEFAULT_ROLE);
+const developmentAuth=resolveDevelopmentAuthConfig(process.env.NODE_ENV,process.env.DEV_AUTO_LOGIN,process.env.DEV_DEFAULT_ROLE,process.env.DEMO_LOGIN_ENABLED);
+// Browser workflows intentionally exercise many accounts from one local IP. Keep
+// the normal login throttle everywhere except an explicitly marked local E2E run.
+const loginRateLimit=process.env.NODE_ENV==='development'&&process.env.E2E_TEST_MODE==='true'?100:10;
 let socket:SocketServer|undefined;
 const app=express();
 app.disable('x-powered-by');
@@ -61,17 +64,18 @@ function setSession(res:Response,token:string){res.cookie(cookieName,token,{...s
 const auth:Handler=(req,res,next)=>{
  const raw=req.cookies?.[cookieName] as string|undefined;
  if(!raw){fail(res,401,'AUTH_REQUIRED','Sign in to continue.');return}
- try{const decoded=jwt.verify(raw,secret) as jwt.JwtPayload;void UserModel.findById(decoded.sub).then(user=>{if(!user||!canLoginAccount(user,process.env.NODE_ENV)){fail(res,401,'AUTH_REQUIRED','This account is unavailable.');return}req.user={_id:user._id as Types.ObjectId,name:user.name,email:user.email,role:user.role as AppRole,organization:user.organization??undefined};next()}).catch(next)}catch{fail(res,401,'INVALID_SESSION','Your session has expired. Sign in again.')}
+ try{const decoded=jwt.verify(raw,secret) as jwt.JwtPayload;void UserModel.findById(decoded.sub).then(user=>{if(!user||!canLoginAccount(user,process.env.NODE_ENV,developmentAuth.productionReadOnlyDemo)){fail(res,401,'AUTH_REQUIRED','This account is unavailable.');return}if(isReadOnlyDemoRequest(user.demonstration,req.method,process.env.NODE_ENV,req.path)){fail(res,403,'DEMO_READ_ONLY','Production demo sessions can view fictional records but cannot change data.');return}req.user={_id:user._id as Types.ObjectId,name:user.name,email:user.email,role:user.role as AppRole,organization:user.organization??undefined,demonstration:user.demonstration===true};next()}).catch(next)}catch{fail(res,401,'INVALID_SESSION','Your session has expired. Sign in again.')}
 };
 const roles=(...allowed:AppRole[]):Handler=>(req,res,next)=>{if(!req.user){fail(res,401,'AUTH_REQUIRED','Sign in to continue.');return}if(!allowed.includes(req.user.role)){fail(res,403,'FORBIDDEN','Your account does not have permission for this operation.');return}next()};
 const govRoles:AppRole[]=governmentProjectWriteRoles;
 const govReadRoles:AppRole[]=[...govRoles,'GOVERNMENT_EMPLOYEE'];
 const projectReadRoles:AppRole[]=[...govReadRoles,'CONTRACTOR','FIELD_ENGINEER'];
-const canViewAllGovernmentProjects=(role:AppRole)=>govRoles.includes(role);
+const canViewAllGovernmentProjects=(user:AppUser)=>govRoles.includes(user.role)&&user.demonstration!==true;
 const idSchema=z.string().regex(/^[0-9a-fA-F]{24}$/,'Invalid resource ID');
 function idOf(value:unknown){return value&&typeof value==='object'&&'_id'in value?(value as {_id:unknown})._id:value}
 function sameId(a:unknown,b:unknown){return String(idOf(a))===String(idOf(b))}
 function canAccessProject(user:AppUser,project:any){
+ if(user.demonstration&&project.demonstration!==true)return false;
  if(govRoles.includes(user.role))return true;
  if(user.role==='GOVERNMENT_EMPLOYEE')return (project.employeeIds||[]).some((id:unknown)=>sameId(id,user._id));
  if(user.role==='CONTRACTOR')return sameId(project.contractorId,user._id);
@@ -100,7 +104,7 @@ async function runDelayReasonEscalationSweep(now=new Date()){
   return await runDelayEscalationSweep(candidates,now,{
    findNextLevelAdmins:async candidate=>{const query:any={role:'GOVERNMENT_ADMIN',isActive:true};if(candidate.createdByRole==='GOVERNMENT_ADMIN')query._id={$ne:new Types.ObjectId(candidate.createdById)};return (await UserModel.find(query).select('_id').lean()).map(user=>String(user._id))},
    claimEscalation:async(candidate,adminIds,at)=>Boolean(await DelayReasonModel.findOneAndUpdate({_id:new Types.ObjectId(candidate.id),status:{$in:['OPEN','IN_PROGRESS']},resolutionDeadline:{$lte:at},escalatedAt:{$exists:false}},{$set:{status:'ESCALATED',escalatedAt:at,escalatedToIds:adminIds.map(id=>new Types.ObjectId(id))}},{new:true})),
-   recordAudit:async(candidate,adminIds,at)=>{await AuditLogModel.create({actorId:new Types.ObjectId(candidate.createdById),actorRole:'SYSTEM',action:'DELAY_REASON_ESCALATED',resourceType:'DelayReason',resourceId:new Types.ObjectId(candidate.id),metadata:{executedBy:'SCHEDULED_JOB',initiatedBy:candidate.createdById,initiatedByRole:candidate.createdByRole,previousStatus:candidate.status,nextStatus:'ESCALATED',responsiblePerson:candidate.responsiblePerson,resolutionDeadline:candidate.resolutionDeadline,escalatedTo:adminIds},timestamp:at})},
+   recordAudit:async(candidate,adminIds,at)=>{await AuditLogModel.create({actorId:new Types.ObjectId(candidate.createdById),actorRole:'SYSTEM',action:'DELAY_REASON_ESCALATED',resourceType:'DelayReason',resourceId:new Types.ObjectId(candidate.id),metadata:{projectId:candidate.projectId,executedBy:'SCHEDULED_JOB',initiatedBy:candidate.createdById,initiatedByRole:candidate.createdByRole,previousStatus:candidate.status,nextStatus:'ESCALATED',responsiblePerson:candidate.responsiblePerson,resolutionDeadline:candidate.resolutionDeadline,escalatedTo:adminIds},timestamp:at})},
    notifyAdmins:async(candidate,adminIds)=>{await notify(adminIds.map(id=>new Types.ObjectId(id)),'DELAY_REASON_ESCALATED','Overdue delay reason escalated',candidate.projectName+': '+candidate.description+' Responsible: '+candidate.responsiblePerson+'.',new Types.ObjectId(candidate.id))}
   });
  }finally{delayEscalationRunning=false}
@@ -133,18 +137,19 @@ function photoCandidates(reports:any[],isPublic=false):VerifiedPhotoCandidate[]{
 }
 function scopedQuery(user:AppUser){
  const visibility:any=govRoles.includes(user.role)?{}:user.role==='GOVERNMENT_EMPLOYEE'?{employeeIds:user._id}:user.role==='CONTRACTOR'?{contractorId:user._id}:{engineerIds:user._id};
- return {...visibility,status:{$ne:'ARCHIVED'}};
+ return {...visibility,...(user.demonstration?{demonstration:true}:{}),status:{$ne:'ARCHIVED'}};
 }
 const router=express.Router();
-router.post('/auth/login',createLoginRateLimiter(),asyncRoute(async(req,res)=>{
+router.post('/auth/login',createLoginRateLimiter({windowMs:15*60*1000,limit:loginRateLimit}),asyncRoute(async(req,res)=>{
  const body=z.object({email:z.string().email().transform(s=>s.toLowerCase()),password:z.string().min(1).max(200)}).safeParse(req.body);
  if(!body.success){fail(res,400,'VALIDATION_ERROR','Enter a valid email and password.');return}
  const user=await UserModel.findOne({email:body.data.email,isActive:true,...(process.env.NODE_ENV==='production'?{demonstration:{$ne:true}}:{})}).select('+passwordHash');
  if(!user||!await bcrypt.compare(body.data.password,user.passwordHash)){fail(res,401,'INVALID_CREDENTIALS','Email or password is incorrect.');return}
- const safe={_id:user._id,name:user.name,email:user.email,role:user.role,organization:user.organization};
+ const safe={_id:user._id,name:user.name,email:user.email,role:user.role,organization:user.organization,demonstration:user.demonstration===true};
  setSession(res,tokenFor(safe as AppUser));send(res,safe);
 }));
-if(developmentAuth.enabled)router.post('/auth/dev-session',asyncRoute(async(req,res)=>{
+router.get('/auth/config',(_req,res)=>send(res,{demoLoginEnabled:developmentAuth.enabled,productionReadOnlyDemo:developmentAuth.productionReadOnlyDemo}));
+if(developmentAuth.enabled)router.post('/auth/dev-session',createLoginRateLimiter({windowMs:15*60*1000,limit:loginRateLimit}),asyncRoute(async(req,res)=>{
   const body=z.object({role:z.string().optional(),email:z.string().optional(),password:z.string().optional()}).strict().refine(value=>(value.email===undefined&&value.password===undefined)||hasDevelopmentCredentials(value.email,value.password),{message:'Enter a non-empty demo email and password.'}).safeParse(req.body||{});
  if(!body.success||(body.data.role!==undefined&&!isDevelopmentRole(body.data.role))){fail(res,400,'VALIDATION_ERROR','Choose a supported development role.');return}
  const role=body.data.role&&isDevelopmentRole(body.data.role)?body.data.role:developmentAuth.defaultRole;
@@ -161,15 +166,15 @@ if(developmentAuth.enabled)router.post('/auth/dev-session',asyncRoute(async(req,
  }
  if(!user||!user.demonstration){fail(res,409,'DEV_ACCOUNT_CONFLICT','A non-demo account already uses this development email.');return}
  user.name=identity.name;user.role=identity.role;user.organization=identity.organization;user.isActive=true;user.demonstration=true;await user.save();
- const safe={_id:user._id,name:user.name,email:user.email,role:user.role,organization:user.organization};
+ const safe={_id:user._id,name:user.name,email:user.email,role:user.role,organization:user.organization,demonstration:true};
  setSession(res,tokenFor(safe as AppUser));send(res,safe);
 }));
 router.post('/auth/logout',(_req,res)=>{res.clearCookie(cookieName,sessionCookieOptions());send(res,{signedOut:true})});
 router.post('/auth/refresh',auth,asyncRoute(async(req,res)=>{setSession(res,tokenFor(req.user!));send(res,{refreshed:true})}));
 router.get('/auth/me',auth,asyncRoute(async(req,res)=>send(res,req.user)));
-router.get('/users',auth,roles(...govRoles),asyncRoute(async(_req,res)=>{const users=await UserModel.find({isActive:true}).where('role').in(['CONTRACTOR','GOVERNMENT_EMPLOYEE','FIELD_ENGINEER']).select('name role organization').sort({name:1}).lean();send(res,{contractors:users.filter(u=>u.role==='CONTRACTOR'),employees:users.filter(u=>u.role==='GOVERNMENT_EMPLOYEE'),engineers:users.filter(u=>u.role==='FIELD_ENGINEER')})}));
-router.get('/contractor/projects',auth,roles('CONTRACTOR'),asyncRoute(async(req,res)=>{const items=await ProjectModel.find({contractorId:req.user!._id}).sort({updatedAt:-1}).populate('contractorId','name organization').populate('employeeIds','name organization').populate('engineerIds','name organization');send(res,{items,total:items.length})}));
-router.get('/engineer/assignments',auth,roles('FIELD_ENGINEER'),asyncRoute(async(req,res)=>{const items=await ProjectModel.find({engineerIds:req.user!._id}).sort({updatedAt:-1}).populate('contractorId','name organization').populate('employeeIds','name organization');send(res,{items,total:items.length})}));
+router.get('/users',auth,roles(...govRoles),asyncRoute(async(req,res)=>{const users=await UserModel.find({isActive:true,...(req.user!.demonstration?{demonstration:true}:{})}).where('role').in(['CONTRACTOR','GOVERNMENT_EMPLOYEE','FIELD_ENGINEER']).select('name role organization').sort({name:1}).lean();send(res,{contractors:users.filter(u=>u.role==='CONTRACTOR'),employees:users.filter(u=>u.role==='GOVERNMENT_EMPLOYEE'),engineers:users.filter(u=>u.role==='FIELD_ENGINEER')})}));
+router.get('/contractor/projects',auth,roles('CONTRACTOR'),asyncRoute(async(req,res)=>{const items=await ProjectModel.find({contractorId:req.user!._id,...(req.user!.demonstration?{demonstration:true}:{})}).sort({updatedAt:-1}).populate('contractorId','name organization').populate('employeeIds','name organization').populate('engineerIds','name organization');send(res,{items,total:items.length})}));
+router.get('/engineer/assignments',auth,roles('FIELD_ENGINEER'),asyncRoute(async(req,res)=>{const items=await ProjectModel.find({engineerIds:req.user!._id,...(req.user!.demonstration?{demonstration:true}:{})}).sort({updatedAt:-1}).populate('contractorId','name organization').populate('employeeIds','name organization');send(res,{items,total:items.length})}));
 router.get('/projects',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
  const page=Math.max(1,Number(req.query.page)||1);const limit=Math.min(100,Math.max(1,Number(req.query.limit)||50));
  const query:any={...scopedQuery(req.user!)};
@@ -187,7 +192,7 @@ router.post('/projects',auth,roles(...govRoles),asyncRoute(async(req,res)=>{
   if(x.employeeIds.length){const count=await UserModel.countDocuments({_id:{$in:x.employeeIds},role:'GOVERNMENT_EMPLOYEE',isActive:true});if(count!==new Set(x.employeeIds).size){fail(res,400,'INVALID_EMPLOYEE','Choose active government employee accounts.');return}}
  if(x.engineerIds.length){const count=await UserModel.countDocuments({_id:{$in:x.engineerIds},role:'FIELD_ENGINEER',isActive:true});if(count!==new Set(x.engineerIds).size){fail(res,400,'INVALID_ENGINEER','Choose active field engineer accounts.');return}}
  if(x.expectedCompletionDate<=x.startDate){fail(res,400,'INVALID_DATES','Expected completion must follow the start date.');return}
-  const project=await ProjectModel.create({projectCode:'PM-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),name:x.name,description:x.description,category:x.category,constructionType:x.constructionType||x.category,department:x.department||'',fundingSource:x.fundingSource||'',location:{state:x.state,district:x.district,address:x.address,coordinates:{type:'Point',coordinates:[x.longitude,x.latitude]}},budget:{sanctioned:x.budget,disbursed:0},startDate:x.startDate,expectedCompletionDate:x.expectedCompletionDate,isPublic:x.isPublic,status:'PLANNED',createdBy:req.user!._id,contractorId:x.contractorId||undefined,employeeIds:x.employeeIds.map(id=>new Types.ObjectId(id)),engineerIds:x.engineerIds.map(id=>new Types.ObjectId(id))});
+  const project=await ProjectModel.create({projectCode:'PM-'+new Date().getFullYear()+'-'+Math.random().toString(36).slice(2,6).toUpperCase(),name:x.name,description:x.description,category:x.category,constructionType:x.constructionType||x.category,department:x.department||'',fundingSource:x.fundingSource||'',location:{state:x.state,district:x.district,address:x.address,coordinates:{type:'Point',coordinates:[x.longitude,x.latitude]}},budget:{sanctioned:x.budget,disbursed:0},startDate:x.startDate,expectedCompletionDate:x.expectedCompletionDate,isPublic:x.isPublic,status:'PLANNED',createdBy:req.user!._id,demonstration:req.user!.demonstration===true,contractorId:x.contractorId||undefined,employeeIds:x.employeeIds.map(id=>new Types.ObjectId(id)),engineerIds:x.engineerIds.map(id=>new Types.ObjectId(id))});
  await recordAudit(req.user!,'PROJECT_CREATED','Project',project._id,{projectCode:project.projectCode});
   const assigned=[...(project.contractorId?[project.contractorId as Types.ObjectId]:[]),...(project.employeeIds as Types.ObjectId[]),...(project.engineerIds as Types.ObjectId[])];await notify(assigned,'PROJECT_ASSIGNMENT','New project assignment',project.name+' was assigned to your account.',project._id);
  send(res,project,201);
@@ -323,11 +328,11 @@ router.get('/public/projects/:id/qr-board',asyncRoute(async(req,res)=>{
  send(res,{projectId:project._id,projectCode:project.projectCode,projectName:project.name,contractor:contractor?.organization||contractor?.name||'Not assigned',sanctionedBudget:project.budget?.sanctioned||0,deadline:project.expectedCompletionDate,latestVerifiedProgress:progress,lastVerifiedPhoto:photo?{url:'/api/v1/public/media/'+photo._id,originalName:photo.originalName,capturedAt:photo.capturedAt||photo.createdAt}:null});
 }));
 router.get('/milestones',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
-  const projectIds=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(p=>p._id);
+  const projectIds=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(p=>p._id);
  const query:any=projectIds?{projectId:{$in:projectIds}}:{};const items=await MilestoneModel.find(query).sort({plannedEndDate:1}).populate('projectId','projectCode name').populate('submittedBy','name').populate('reviewedBy','name');send(res,items);
 }));
 router.get('/delay-reasons',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
-  const projectIds=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(project=>project._id);
+  const projectIds=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(project=>project._id);
  const query:any=projectIds?{projectId:{$in:projectIds}}:{};
  const items=await DelayReasonModel.find(query).sort({resolutionDeadline:1,createdAt:-1}).limit(500).populate('projectId','projectCode name').populate('createdBy','name role');send(res,items);
 }));
@@ -345,8 +350,8 @@ router.patch('/delay-reasons/:id/status',auth,roles(...govRoles),asyncRoute(asyn
  if(reason.status==='RESOLVED'){fail(res,409,'INVALID_WORKFLOW','A resolved delay reason cannot be changed through this action.');return}
  const previousStatus=reason.status;reason.status=body.data.status;if(body.data.status==='RESOLVED')reason.resolvedAt=new Date();else reason.resolvedAt=undefined;await reason.save();await recordAudit(req.user!,'DELAY_REASON_STATUS_CHANGED','DelayReason',reason._id,{previousStatus,nextStatus:reason.status});send(res,reason);
 }));
-router.get('/contractor/milestones',auth,roles('CONTRACTOR'),asyncRoute(async(req,res)=>{const projects=await ProjectModel.find({contractorId:req.user!._id}).select('_id');send(res,await MilestoneModel.find({projectId:{$in:projects.map(p=>p._id)}}).sort({plannedEndDate:1}).populate('projectId','projectCode name'))}));
-router.get('/government/approvals',auth,roles(...govRoles),asyncRoute(async(_req,res)=>send(res,await MilestoneModel.find({submissionStatus:'SUBMITTED'}).populate('projectId','projectCode name').populate('submittedBy','name').sort({updatedAt:1}))));
+ router.get('/contractor/milestones',auth,roles('CONTRACTOR'),asyncRoute(async(req,res)=>{const projects=await ProjectModel.find({contractorId:req.user!._id,...(req.user!.demonstration?{demonstration:true}:{})}).select('_id');send(res,await MilestoneModel.find({projectId:{$in:projects.map(p=>p._id)}}).sort({plannedEndDate:1}).populate('projectId','projectCode name'))}));
+router.get('/government/approvals',auth,roles(...govRoles),asyncRoute(async(req,res)=>{const projectIds=canViewAllGovernmentProjects(req.user!)?undefined:await ProjectModel.find(scopedQuery(req.user!)).distinct('_id');const query:any={submissionStatus:'SUBMITTED',...(projectIds?{projectId:{$in:projectIds}}:{})};send(res,await MilestoneModel.find(query).populate('projectId','projectCode name').populate('submittedBy','name').sort({updatedAt:1}))}));
 router.post('/contractor/milestones/:id/submit',auth,roles('CONTRACTOR'),asyncRoute(async(req,res)=>{
  const milestone=await MilestoneModel.findById(req.params.id);if(!milestone){fail(res,404,'NOT_FOUND','Milestone was not found.');return}
  const project=await ProjectModel.findById(milestone.projectId);if(!project||!canAccessProject(req.user!,project)){fail(res,403,'FORBIDDEN','This milestone is not assigned to your account.');return}
@@ -373,7 +378,7 @@ router.post('/government/milestones/:id/:action',auth,roles(...govRoles),asyncRo
  send(res,milestone);
 }));
 router.get('/progress',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
-  const pids=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
+  const pids=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
  const q:any=pids?{projectId:{$in:pids}}:{};if(req.user!.role==='CONTRACTOR')q.contractorId=req.user!._id;if(req.user!.role==='FIELD_ENGINEER')q.engineerId=req.user!._id;
  send(res,await ProgressReportModel.find(q).sort({reportingDate:-1}).limit(200).populate('projectId','projectCode name').populate('mediaIds','originalName mimeType verificationStatus'));
 }));
@@ -386,7 +391,7 @@ router.post('/contractor/progress',auth,roles('CONTRACTOR'),asyncRoute(async(req
  send(res,record,201);
 }));
 router.get('/inspections',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
-  const pids=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
+  const pids=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
  const q:any=pids?{projectId:{$in:pids}}:{};if(req.user!.role==='FIELD_ENGINEER')q.engineerId=req.user!._id;
  send(res,await InspectionModel.find(q).sort({inspectionDate:-1}).limit(200).populate('projectId','projectCode name').populate('engineerId','name'));
 }));
@@ -449,7 +454,7 @@ router.get('/media/:id/file',auth,asyncRoute(async(req,res)=>{
  res.set('Cache-Control','private, no-store').type(media.mimeType).send(bytes);
 }));
 router.get('/funds',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
-  const pids=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
+  const pids=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
  const query:any=pids?{projectId:{$in:pids}}:{};const [transactions,projects]=await Promise.all([FundTransactionModel.find(query).sort({recordedAt:-1}).limit(300).populate('projectId','name projectCode').populate('milestoneId','name').populate('recordedBy','name'),ProjectModel.find(scopedQuery(req.user!)).select('budget')]);
  const sanctioned=projects.reduce((s,p)=>s+p.budget!.sanctioned,0);const disbursed=projects.reduce((s,p)=>s+p.budget!.disbursed,0);send(res,{transactions,summary:{sanctioned,disbursed,remaining:sanctioned-disbursed}});
 }));
@@ -470,11 +475,11 @@ router.post('/funds/transactions',auth,roles(...govRoles),asyncRoute(async(req,r
  await recordAudit(req.user!,'FUND_DISBURSEMENT_RECORDED','FundTransaction',tx._id,{amount:tx.amount,referenceNumber:reference});await notify(project?.contractorId?[project.contractorId]:[],'FUND_RECORDED','Prototype disbursement recorded',milestone.name+' has a tracked ledger entry.',tx._id);send(res,tx,201);
 }));
 router.get('/ai/insights',auth,roles(...projectReadRoles),asyncRoute(async(req,res)=>{
-  const pids=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
+  const pids=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(x=>x._id);
  send(res,await AIInsightModel.find(pids?{projectId:{$in:pids}}:{}).sort({generatedAt:-1}).limit(100).populate('projectId','projectCode name status'));
 }));
 router.get('/ai/analyses',auth,roles(...govReadRoles,'FIELD_ENGINEER'),asyncRoute(async(req,res)=>{
- const pids=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(item=>item._id);
+ const pids=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(item=>item._id);
  send(res,await CameraAnalysisModel.find(pids?{projectId:{$in:pids}}:{}).sort({generatedAt:-1}).limit(300).populate('projectId','projectCode name status').populate('requestedBy','name role').populate('reviewerId','name role'));
 }));
 router.post('/ai/evidence/:id/analyze',auth,roles(...govReadRoles,'FIELD_ENGINEER'),asyncRoute(async(req,res)=>{
@@ -509,10 +514,11 @@ router.patch('/notifications/:id/read',auth,asyncRoute(async(req,res)=>{
 router.patch('/notifications/read-all',auth,asyncRoute(async(req,res)=>{const out=await NotificationModel.updateMany({recipientId:req.user!._id,isRead:false},{isRead:true});send(res,{updated:out.modifiedCount})}));
 router.get('/government/audit-logs',auth,roles(...govRoles),asyncRoute(async(req,res)=>{
  const page=Math.max(1,Number(req.query.page)||1);const limit=Math.min(200,Math.max(1,Number(req.query.limit)||100));
- const [items,total]=await Promise.all([AuditLogModel.find().sort({timestamp:-1}).skip((page-1)*limit).limit(limit).populate('actorId','name email'),AuditLogModel.countDocuments()]);send(res,{items,total,page,limit});
+ let query:any={};if(req.user!.demonstration){const projectIds=await ProjectModel.find({demonstration:true}).distinct('_id');const projectIdStrings=projectIds.map(id=>String(id));query={$or:[{resourceType:'Project',resourceId:{$in:projectIds}},{'metadata.projectId':{$in:projectIdStrings}}]}}
+ const [items,total]=await Promise.all([AuditLogModel.find(query).sort({timestamp:-1}).skip((page-1)*limit).limit(limit).populate('actorId','name email'),AuditLogModel.countDocuments(query)]);send(res,{items,total,page,limit});
 }));
 router.get('/government/reports',auth,roles(...govReadRoles),asyncRoute(async(req,res)=>{
- const projectIds=canViewAllGovernmentProjects(req.user!.role)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(item=>item._id);
+ const projectIds=canViewAllGovernmentProjects(req.user!)?undefined:(await ProjectModel.find(scopedQuery(req.user!)).select('_id')).map(item=>item._id);
  const query=projectIds?{projectId:{$in:projectIds}}:{};
  send(res,await GovernmentReportModel.find(query).sort({createdAt:-1}).limit(200).populate('projectId','projectCode name category location status demonstration').populate('createdBy','name role').populate('reviewerId','name role'));
 }));
@@ -566,8 +572,8 @@ router.post('/government/reports/:id/manual-acknowledgement',auth,roles(...govRo
  if(report.status!=='SUBMITTED'||report.submissionMode!=='MANUAL_RECORDED'){fail(res,409,'INVALID_REPORT_STATE','A manually recorded submission is required before acknowledgement.');return}
  report.status='ACKNOWLEDGED';report.acknowledgedAt=new Date();report.acknowledgementReference=body.data.acknowledgementReference;report.history.push({status:'ACKNOWLEDGED',actorId:req.user!._id,at:report.acknowledgedAt,note:'External acknowledgement recorded manually by an authorized user.',externalReference:body.data.acknowledgementReference});await report.save();await recordAudit(req.user!,'GOVERNMENT_REPORT_ACKNOWLEDGEMENT_RECORDED','GovernmentReport',report._id,{acknowledgementReference:body.data.acknowledgementReference});send(res,report);
 }));
-router.get('/reports/projects.csv',auth,roles(...govRoles),asyncRoute(async(_req,res)=>{
- const projects=await ProjectModel.find().populate('contractorId','name').lean();const rows=[['Project ID','Name','District','Status','Sanctioned budget','Disbursed','Physical progress','Financial progress','Expected completion'],...projects.map(p=>[p.projectCode,p.name,p.location!.district,p.status,p.budget!.sanctioned,p.budget!.disbursed,p.physicalProgress,p.financialProgress,p.expectedCompletionDate.toISOString()])];
+router.get('/reports/projects.csv',auth,roles(...govRoles),asyncRoute(async(req,res)=>{
+ const projects=await ProjectModel.find(scopedQuery(req.user!)).populate('contractorId','name').lean();const rows=[['Project ID','Name','District','Status','Sanctioned budget','Disbursed','Physical progress','Financial progress','Expected completion'],...projects.map(p=>[p.projectCode,p.name,p.location!.district,p.status,p.budget!.sanctioned,p.budget!.disbursed,p.physicalProgress,p.financialProgress,p.expectedCompletionDate.toISOString()])];
  const csv=rows.map(csvRow).join('\n');res.type('text/csv').attachment('projectmitra-projects.csv').send(csv);
 }));
 router.use((_req,res)=>fail(res,404,'ROUTE_NOT_FOUND','The requested API route was not found.'));
@@ -586,7 +592,7 @@ export function attachSocket(server=httpServer){socket=new SocketServer(server,{
  try{
   const decoded=jwt.verify(decodeURIComponent(match.slice(cookieName.length+1)),secret) as jwt.JwtPayload;
   const user=await UserModel.findById(decoded.sub).select('_id isActive demonstration');
-  if(!user||!canLoginAccount(user,process.env.NODE_ENV)){next(new Error('Account is unavailable'));return}
+  if(!user||!canLoginAccount(user,process.env.NODE_ENV,developmentAuth.productionReadOnlyDemo)){next(new Error('Account is unavailable'));return}
   client.data.userId=String(user._id);next();
  }catch{next(new Error('Invalid session'))}
 });socket.on('connection',client=>{client.join('user:'+client.data.userId)});return socket}

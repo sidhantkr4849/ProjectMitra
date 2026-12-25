@@ -58,5 +58,6 @@ for(const spec of demo){
 await NotificationModel.updateOne({recipientId:officer._id,title:'Demonstration data loaded'},{$set:{recipientId:officer._id,type:'PROJECT_ASSIGNMENT',title:'Demonstration data loaded',message:'ProjectMitra seeded fictional academic demonstration records.',isRead:false}},{upsert:true});
 await AuditLogModel.updateOne({actorId:officer._id,action:'DEMO_DATA_SEEDED'},{$set:{actorId:officer._id,actorRole:officer.role,action:'DEMO_DATA_SEEDED',resourceType:'Project',resourceId:(await ProjectModel.findOne({projectCode:'PM-2026-NH44'}))!._id,metadata:{demonstration:true,projectCount:demo.length},timestamp:new Date()}},{upsert:true});
 console.log('Seeded or refreshed '+created+' fictional demonstration projects and role accounts.');
-console.log('Development-only password for all demo accounts: MitraDemo!2026');
+if(process.env.NODE_ENV!=='production')console.log('Development-only password for seeded accounts: MitraDemo!2026');
+else console.log('Production demo accounts use the configured read-only demo session flow; no account password was logged.');
 await mongoose.disconnect();

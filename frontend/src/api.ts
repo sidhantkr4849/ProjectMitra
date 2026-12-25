@@ -17,6 +17,7 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   return body.data as T;
 }
 export const api = {
+  authConfig: () => request<{demoLoginEnabled:boolean;productionReadOnlyDemo:boolean}>('/auth/config'),
   me: () => request<User>('/auth/me'),
   login: (email: string, password: string) => request<User>('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   devSession: (role?: DevelopmentRole, email?: string, password?: string) => request<User>('/auth/dev-session', { method: 'POST', body: JSON.stringify({ ...(role ? { role } : {}), ...(email !== undefined ? { email } : {}), ...(password !== undefined ? { password } : {}) }) }),
