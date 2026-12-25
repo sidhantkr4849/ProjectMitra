@@ -30,11 +30,11 @@ import { applyMigrations } from './migrations/index.ts';
 import { developmentAccounts, hasDevelopmentCredentials, isDevelopmentRole, resolveDevelopmentAuthConfig } from './devAuth.ts';
 import { assertMediaStorageReady, readMediaObject, removeMediaObject, resolveMediaStorageConfig, storeMediaObject, validateProductionMediaStorage } from './mediaStorage.ts';
 import {
-  allowsUnsafeRequestOrigin, canLoginAccount, canReadMedia, canReadPublicMedia, configureProxyTrust, cookieDomainCoversFrontend, cookieDomainCoversOrigin, createGlobalApiRateLimiter,
+  allowsUnsafeRequestOrigin, canLoginAccount, canReadMedia, canReadPublicMedia, configureProxyTrust, cookieDomainCoversOrigin, createGlobalApiRateLimiter, normalizeOrigin,
   createLoginRateLimiter, databaseHealth, governmentProjectWriteRoles, sessionCookieOptions
 } from './productionSecurity.ts';
 
-const webOrigin=process.env.WEB_ORIGIN||'http://localhost:5173';
+const webOrigin=normalizeOrigin(process.env.WEB_ORIGIN||'http://localhost:5173');
 const secret=process.env.JWT_SECRET||'local-development-secret-change-this-before-deploying-12345';
 const cookieName='projectmitra_session';
 const mediaStorageConfig=resolveMediaStorageConfig();
@@ -597,12 +597,12 @@ export async function start(){
   if(!process.env.MONGODB_URI)throw new Error('MONGODB_URI is required in production.');
   if(!process.env.WEB_ORIGIN)throw new Error('WEB_ORIGIN is required in production.');
   if(!process.env.API_ORIGIN)throw new Error('API_ORIGIN is required in production for Socket.IO.');
-  const origin=new URL(process.env.WEB_ORIGIN);if(origin.protocol!=='https:'||origin.origin!==process.env.WEB_ORIGIN||['localhost','127.0.0.1'].includes(origin.hostname))throw new Error('WEB_ORIGIN must be the HTTPS production frontend origin without a path.');
-  const apiOrigin=new URL(process.env.API_ORIGIN);if(apiOrigin.protocol!=='https:'||apiOrigin.origin!==process.env.API_ORIGIN||['localhost','127.0.0.1'].includes(apiOrigin.hostname))throw new Error('API_ORIGIN must be the HTTPS production API origin without a path.');
+  const origin=new URL(webOrigin);if(origin.protocol!=='https:'||['localhost','127.0.0.1'].includes(origin.hostname))throw new Error('WEB_ORIGIN must be the HTTPS production frontend origin without a path.');
+  const apiOrigin=new URL(normalizeOrigin(process.env.API_ORIGIN));if(apiOrigin.protocol!=='https:'||['localhost','127.0.0.1'].includes(apiOrigin.hostname))throw new Error('API_ORIGIN must be the HTTPS production API origin without a path.');
   // Vercel proxies API and Socket.IO requests on the frontend origin. In that
   // setup a host-only cookie belongs to the Vercel host and needs no shared
   // cookie domain across Vercel and Hugging Face.
-  if(!cookieDomainCoversFrontend(process.env)||!cookieDomainCoversOrigin(process.env.COOKIE_DOMAIN,process.env.API_ORIGIN))throw new Error('COOKIE_DOMAIN, when set, must cover WEB_ORIGIN and API_ORIGIN.');
+  if(!cookieDomainCoversOrigin(process.env.COOKIE_DOMAIN,webOrigin)||!cookieDomainCoversOrigin(process.env.COOKIE_DOMAIN,apiOrigin.origin))throw new Error('COOKIE_DOMAIN, when set, must cover WEB_ORIGIN and API_ORIGIN.');
   validateProductionMediaStorage(mediaStorageConfig);
  }
  await assertMediaStorageReady(mediaStorageConfig);

@@ -4,8 +4,13 @@ import express from 'express';
 import {
   allowsUnsafeRequestOrigin, canCreateOrEditProjects, canLoginAccount, canReadMedia, canReadPublicMedia,
   configureProxyTrust, cookieDomainCoversFrontend, cookieDomainCoversOrigin, createLoginRateLimiter, databaseHealth, resolveTrustedProxyHops,
-  sessionCookieOptions
+  sessionCookieOptions, normalizeOrigin
 } from '../productionSecurity.ts';
+
+test('origin settings normalize a trailing slash and reject paths', () => {
+  assert.equal(normalizeOrigin('https://project-mitra-beige.vercel.app/'), 'https://project-mitra-beige.vercel.app');
+  assert.throws(() => normalizeOrigin('https://example.com/app'), /without credentials/);
+});
 
 test('production demo users are rejected while development demos remain available', () => {
   assert.equal(canLoginAccount({ isActive: true, demonstration: true }, 'production'), false);

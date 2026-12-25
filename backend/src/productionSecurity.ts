@@ -4,6 +4,14 @@ import type { AppRole } from './models.ts';
 
 export const governmentProjectWriteRoles: AppRole[] = ['GOVERNMENT_ADMIN', 'GOVERNMENT_OFFICER'];
 
+export function normalizeOrigin(value: string) {
+  const url = new URL(value.trim());
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.pathname !== '/' || url.search || url.hash) {
+    throw new Error('Origin must be an HTTP(S) origin without credentials, a path, a query, or a fragment.');
+  }
+  return url.origin;
+}
+
 export function canCreateOrEditProjects(role: AppRole) {
   return governmentProjectWriteRoles.includes(role);
 }
