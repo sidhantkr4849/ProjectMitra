@@ -3,7 +3,8 @@ import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { UserModel, ProjectModel, MilestoneModel, ProgressReportModel, InspectionModel, FundTransactionModel, NotificationModel, AuditLogModel } from './models.ts';
 
-if(process.env.NODE_ENV==='production')throw new Error('The demonstration seed cannot run in production.');
+if(process.env.NODE_ENV==='production'&&process.env.ALLOW_PRODUCTION_DEMO_SEED!=='true')throw new Error('Production demo seeding requires ALLOW_PRODUCTION_DEMO_SEED=true.');
+if(process.env.NODE_ENV==='production')console.warn('Explicit production opt-in enabled: only clearly labelled fictional demonstration records will be written.');
 const db=process.env.MONGODB_URI||'mongodb://127.0.0.1:27017/projectmitra';
 await mongoose.connect(db);
 const passwordHash=await bcrypt.hash('MitraDemo!2026',12);
