@@ -67,7 +67,8 @@ function Shell({ children, roleOverride }: { children: React.ReactNode; roleOver
   const title = titleFor[location.pathname] || (location.pathname.startsWith('/citizen/projects/') ? 'Public project details' : trail?.item) || (location.pathname.startsWith('/citizen') ? 'Public transparency' : 'ProjectMitra');
   useEffect(() => {
     if (!user) return;
-    const live = io(import.meta.env.VITE_SOCKET_URL || window.location.origin, { path: '/socket.io', withCredentials: true });
+    const socketOrigin = import.meta.env.PROD ? window.location.origin : import.meta.env.VITE_SOCKET_URL || window.location.origin;
+    const live = io(socketOrigin, { path: '/socket.io', withCredentials: true });
     live.on('notification', (notification: Notification) => liveQueryClient.setQueryData<Notification[]>(['notifications'], old => [notification, ...(old || [])]));
     return () => { live.disconnect(); };
   }, [user?._id, liveQueryClient]);

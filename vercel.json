@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build --workspace frontend",
+  "outputDirectory": "frontend/dist",
   "headers": [
     {
       "source": "/api/v1/(.*)",
@@ -14,8 +17,11 @@
   "routes": [
     {
       "src": "/api/v1/(.*)",
-      "dest": "${BACKEND_URL}/api/v1/$1",
-      "env": ["BACKEND_URL"]
+      "dest": "https://projectmitra-api.onrender.com/api/v1/$1"
+    },
+    {
+      "src": "/socket.io/(.*)",
+      "dest": "https://projectmitra-api.onrender.com/socket.io/$1"
     },
     {
       "handle": "filesystem"

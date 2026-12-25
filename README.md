@@ -30,6 +30,14 @@ When `NODE_ENV=development` and `DEV_AUTO_LOGIN=true`, opening the local Vite ap
 - `frontend/` — React/Vite client.
 - `backend/` — Express/MongoDB API.
 
+## Deployment
+
+The backend runs on Render and the frontend on Vercel. The Vercel config builds the frontend workspace and proxies `/api/v1` and `/socket.io` to `https://projectmitra-api.onrender.com`, so browser session cookies stay on the Vercel origin. On Render, set `NODE_ENV=production`, `PORT` to Render's port value, `MONGODB_URI` (Atlas or another reachable MongoDB), a unique `JWT_SECRET`, `WEB_ORIGIN` to the exact Vercel origin, and `API_ORIGIN=https://projectmitra-api.onrender.com`. Leave `COOKIE_DOMAIN` unset for the Vercel proxy setup. Do not enable `DEV_AUTO_LOGIN` in production.
+
+Production media needs durable storage. Configure private S3-compatible storage with `STORAGE_PROVIDER=s3`, `S3_BUCKET`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, and (for R2) `S3_ENDPOINT`. Render container filesystems are not a substitute for durable media storage. Run `npm run migrate` once against the production database before first use, then provision a real user with `NODE_ENV=production npm run user:create` using the production database settings.
+
+For Vercel, keep the repository root as the project root. `vercel.json` sets the workspace install/build commands, `frontend/dist` output directory, and Render proxy destinations. Set `VITE_API_BASE_URL=/api/v1`; leave `VITE_SOCKET_URL` unset so Socket.IO uses the Vercel origin and its proxy route.
+
 ## Important behavior
 
 - Backend authorization is authoritative; client-side role checks only shape navigation.

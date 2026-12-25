@@ -1,6 +1,9 @@
 import type { BeforeAfterPair, CameraAnalysis, Dashboard, DelayReason, DelayReasonStatus, DevelopmentRole, EvidenceMedia, GovernmentReport, Insight, Milestone, Notification, Project, ProgressReport, PublicEvidenceItem, PublicQrBoard, User } from './types';
 
-const base = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+// Production API traffic stays on the Vercel origin so session cookies are
+// first-party and follow Vercel's proxy to Render. Local development can still
+// point directly at the API with VITE_API_BASE_URL.
+const base = import.meta.env.PROD ? '/api/v1' : import.meta.env.VITE_API_BASE_URL || '/api/v1';
 export class ApiError extends Error {
   status: number; code?: string;
   constructor(message: string, status: number, code?: string) { super(message); this.status = status; this.code = code; }

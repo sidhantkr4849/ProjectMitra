@@ -41,6 +41,7 @@ test('health reports 200 only for an established MongoDB connection', () => {
 });
 
 test('session cookie options are shared, secure in production, and support a parent domain', () => {
+  assert.deepEqual(sessionCookieOptions({ NODE_ENV: 'production' }), { httpOnly: true, secure: true, sameSite: 'lax', path: '/' });
   const production = sessionCookieOptions({ NODE_ENV: 'production', COOKIE_DOMAIN: '.example.com' });
   assert.deepEqual(production, { httpOnly: true, secure: true, sameSite: 'lax', path: '/', domain: '.example.com' });
   assert.equal(sessionCookieOptions({ NODE_ENV: 'development' }).secure, false);

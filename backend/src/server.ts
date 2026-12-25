@@ -599,7 +599,10 @@ export async function start(){
   if(!process.env.API_ORIGIN)throw new Error('API_ORIGIN is required in production for Socket.IO.');
   const origin=new URL(process.env.WEB_ORIGIN);if(origin.protocol!=='https:'||origin.origin!==process.env.WEB_ORIGIN||['localhost','127.0.0.1'].includes(origin.hostname))throw new Error('WEB_ORIGIN must be the HTTPS production frontend origin without a path.');
   const apiOrigin=new URL(process.env.API_ORIGIN);if(apiOrigin.protocol!=='https:'||apiOrigin.origin!==process.env.API_ORIGIN||['localhost','127.0.0.1'].includes(apiOrigin.hostname))throw new Error('API_ORIGIN must be the HTTPS production API origin without a path.');
-  if(!process.env.COOKIE_DOMAIN||!cookieDomainCoversFrontend(process.env)||!cookieDomainCoversOrigin(process.env.COOKIE_DOMAIN,process.env.API_ORIGIN))throw new Error('COOKIE_DOMAIN must be a shared parent domain that includes WEB_ORIGIN and API_ORIGIN.');
+  // Vercel proxies API and Socket.IO requests on the frontend origin. In that
+  // setup a host-only cookie belongs to the Vercel host and needs no shared
+  // cookie domain across Vercel and Hugging Face.
+  if(!cookieDomainCoversFrontend(process.env)||!cookieDomainCoversOrigin(process.env.COOKIE_DOMAIN,process.env.API_ORIGIN))throw new Error('COOKIE_DOMAIN, when set, must cover WEB_ORIGIN and API_ORIGIN.');
   validateProductionMediaStorage(mediaStorageConfig);
  }
  await assertMediaStorageReady(mediaStorageConfig);
